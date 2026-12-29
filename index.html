@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiritual Gifts Survey</title>
+<style>
+:root{
+  --bg:#f4f3ef; --surface:#ffffff; --surface-2:#f9f8f5; --text:#1f2328; --muted:#5b616a;
+  --border:#dfdcd4; --accent:#2b5b87; --accent-ink:#ffffff; --accent-soft:#e4edf6;
+  --bar:#6a87a6; --bar-top:#2b5b87; --track:#ecebe6; --warn-bg:#fff4da; --warn-ink:#6a4800;
+  --ok:#2d7a4c; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.04);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121315; --surface:#1b1d20; --surface-2:#212428; --text:#e8e9eb; --muted:#a2a7ae;
+    --border:#30343a; --accent:#8bb9e4; --accent-ink:#0d1824; --accent-soft:#1e2b39;
+    --bar:#5f7a95; --bar-top:#8bb9e4; --track:#262a2f; --warn-bg:#382d12; --warn-ink:#f1d48c;
+    --ok:#73cf9a; --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121315; --surface:#1b1d20; --surface-2:#212428; --text:#e8e9eb; --muted:#a2a7ae;
+  --border:#30343a; --accent:#8bb9e4; --accent-ink:#0d1824; --accent-soft:#1e2b39;
+  --bar:#5f7a95; --bar-top:#8bb9e4; --track:#262a2f; --warn-bg:#382d12; --warn-ink:#f1d48c;
+  --ok:#73cf9a; --shadow:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:780px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:21px;line-height:1.3;margin:0 0 4px}
+h3{font-size:16px;line-height:1.3;margin:0}
+.lede{color:var(--muted);margin:0 0 16px;max-width:62ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.stack>*+*{margin-top:14px}
+[hidden]{display:none!important}
+a{color:var(--accent)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}
+.hint{font-size:13px;color:var(--muted)}
+
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--muted);margin:0 0 16px}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.status.ok .dot{background:var(--ok)}
+.status.warn{background:var(--warn-bg);color:var(--warn-ink);padding:12px 14px;border-radius:12px}
+.status.warn .dot{background:currentColor}
+.status.warn .linkbtn,.status.warn a{color:inherit;font-weight:600}
+.status .msg{flex:1 1 0;min-width:0}
+.status .tools{display:inline-flex;flex-wrap:wrap;gap:4px 14px;flex-basis:100%}
+.status .sub{flex-basis:100%;font-size:13px}
+
+.qmeta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--muted)}
+.qtext{font-size:20px;line-height:1.45;margin:10px 0 18px;min-height:2.9em}
+.qtext.pending{color:var(--muted);font-size:17px}
+.qtext:focus{outline:none}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:12px 6px;min-height:86px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);font:inherit;cursor:pointer;text-align:center;transition:background .12s,border-color .12s}
+.opt .num{font-size:22px;font-weight:700;line-height:1.1}
+.opt .lab{font-size:12.5px;line-height:1.25;color:var(--muted)}
+.opt:focus-visible,.btn:focus-visible,.cell:focus-visible,.seg button:focus-visible,.linkbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt[aria-pressed="true"] .lab{color:inherit}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
+.btn{font:inherit;font-size:15px;padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+/* Hover only for a real mouse: phones keep :hover on the last tapped button, which would look pre-selected. */
+@media (hover:hover) and (pointer:fine){
+  .opt:hover{border-color:var(--accent)}
+  .btn:hover:not(:disabled){border-color:var(--accent)}
+}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+
+.progress{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+.pbar{flex:1;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.pbar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-top:12px}
+.cell{height:32px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.cell.done{background:var(--accent-soft);border-color:transparent;color:var(--text)}
+.cell.cur{outline:2px solid var(--accent);outline-offset:1px;color:var(--text);font-weight:700}
+.finish{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px}
+.confirm{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--warn-bg);color:var(--warn-ink);font-size:14px}
+
+.tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.top{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface-2)}
+.top .rank{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.top .gname{font-size:18px;font-weight:700;margin:2px 0}
+.top .gscore{font-size:14px;color:var(--accent);font-weight:600}
+.top p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:6px 12px;border:0;background:var(--surface);color:var(--muted);cursor:pointer}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--text);font-weight:600}
+.row,.axis{display:grid;grid-template-columns:minmax(96px,128px) 1fr 30px;align-items:center;gap:10px}
+.row{padding:4px 0}
+.row .name{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:14px;border-radius:7px;background-color:var(--track);position:relative;overflow:hidden;background-image:repeating-linear-gradient(to right,transparent 0,transparent calc(20% - 1px),var(--border) calc(20% - 1px),var(--border) 20%)}
+.fill{position:absolute;top:0;bottom:0;left:0;background:var(--bar);border-radius:7px}
+.row.is-top .fill{background:var(--bar-top)}
+.row.is-top .name{font-weight:700}
+.row .val{font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+.axis{font-size:11px;color:var(--muted);margin-top:2px}
+.axis .ticks{position:relative;height:16px}
+.axis .ticks span{position:absolute;top:0;transform:translateX(-50%)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.num{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:12px;padding:1px 7px;border-radius:999px;background:var(--track);white-space:nowrap;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;font-weight:600}
+label.field{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);resize:vertical}
+.note-print{display:none}
+#resultsTitle:focus{outline:none}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.foot{margin-top:28px;font-size:12.5px;color:var(--muted)}
+
+@media (max-width:560px){
+  h1{font-size:24px}
+  .card{padding:16px}
+  .qtext{font-size:18px}
+  .scale{grid-template-columns:1fr}
+  .opt{flex-direction:row;align-items:center;min-height:0;padding:11px 14px;gap:14px;text-align:left}
+  .opt .num{font-size:18px;width:18px;text-align:center}
+  .opt .lab{font-size:14px}
+  .navrow .hint{display:none}
+  .row,.axis{grid-template-columns:104px 1fr 26px;gap:8px}
+  .row .name{font-size:13px}
+}
+@media (forced-colors: active){
+  .opt[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+  .cell.done{border:2px solid CanvasText}
+  .cell.cur{outline-color:Highlight}
+  .track,.pbar{forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}
+  .fill,.row.is-top .fill,.pbar>i{background:Highlight}
+}
+@media print{
+  :root:not([data-theme="none"]){--bg:#fff;--surface:#fff;--surface-2:#fff;--text:#000;--muted:#444;--border:#bbb;--track:#eee;--bar:#6a87a6;--bar-top:#1f4a72;--accent:#1f4a72;--accent-soft:#e4edf6;color-scheme:light}
+  body{background:#fff;color:#000}
+  .no-print,#quiz,.status{display:none!important}
+  .card{box-shadow:none;break-inside:avoid;padding:12px 14px;border-radius:10px}
+  .wrap{padding:0;max-width:none}
+  body{font-size:12px}
+  h1{font-size:20px;margin-bottom:8px}
+  h2{font-size:16px}
+  h3,details summary{font-size:13px}
+  .stack>*+*{margin-top:10px}
+  .tops{grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  .top{padding:8px 10px;border-radius:8px}
+  .top .rank{font-size:9.5px}
+  .top .gname{font-size:14px}
+  .top .gscore{font-size:12px}
+  .top p{font-size:11px;margin-top:3px}
+  .chart-head{margin-bottom:6px}
+  .row{padding:2px 0}
+  .row .name,.row .val{font-size:12px}
+  .track{height:10px}
+  table{font-size:11.5px;margin-top:6px}
+  th,td{padding:3px 6px}
+  th{font-size:10px}
+  .chip{font-size:10.5px}
+  label.field{font-size:12px;margin:8px 0 3px}
+  .foot{font-size:10px;margin-top:12px}
+  .track,.fill{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  textarea{display:none}
+  .note-print{display:block;white-space:pre-wrap;min-height:2.6em;padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Spiritual Gifts Survey</h1>
+    <p class="lede no-print">Rate how true each of the 80 statements is of you. Go with your first reaction; no answer is right or wrong. Your scores add up automatically once all 80 are answered.</p>
+  </header>
+
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <input type="file" id="fileIn" accept="application/pdf,.pdf" hidden>
+
+  <main>
+    <section id="quiz" class="stack" aria-label="Survey">
+      <div class="card">
+        <div class="qmeta"><span>Statement <strong id="qnum">1</strong> of 80</span><span id="qstate"></span></div>
+        <p id="qtext" class="qtext pending" aria-live="polite" tabindex="-1"></p>
+        <div id="scale" class="scale" role="group" aria-labelledby="qtext"></div>
+        <div class="navrow">
+          <button id="prev" class="btn" type="button">&larr; Back</button>
+          <span class="hint">Keys: 1&ndash;5 to answer, &larr; &rarr; to move</span>
+          <button id="next" class="btn" type="button">Next &rarr;</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="progress"><span id="count">0 of 80 answered</span><div class="pbar" aria-hidden="true"><i id="pfill"></i></div></div>
+        <div id="grid" class="grid" role="group" aria-label="Jump to a statement"></div>
+        <div class="finish">
+          <button id="finishBtn" class="btn primary" type="button" disabled>See my results</button>
+          <span id="finishHint" class="hint"></span>
+          <button id="resetQuiz" class="linkbtn hint" type="button">Start over</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="stack" aria-label="Results" hidden>
+      <div class="card">
+        <h2 id="resultsTitle" tabindex="-1">Your strongest gifts</h2>
+        <p id="topNote" class="hint" style="margin:0"></p>
+        <div id="tops" class="tops"></div>
+      </div>
+      <div class="card">
+        <div class="chart-head">
+          <h3>Your gift profile <span class="hint">(5 statements per gift, 5&ndash;25 points)</span></h3>
+          <div class="seg no-print" role="group" aria-label="Sort the profile">
+            <button type="button" data-sort="score">Highest first</button>
+            <button type="button" data-sort="survey">Survey order</button>
+          </div>
+        </div>
+        <div id="chart" role="list"></div>
+        <div class="axis" aria-hidden="true"><span></span><div class="ticks" id="ticks"></div><span></span></div>
+      </div>
+      <div class="card">
+        <details id="breakdown">
+          <summary>How each total was added up</summary>
+          <table>
+            <thead><tr><th>Gift</th><th>Statement &rarr; your answer</th><th class="num">Total</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </details>
+      </div>
+      <div class="card">
+        <h3>Reflect</h3>
+        <label class="field" for="noteGifts">Gifts I&rsquo;m starting to see in my life</label>
+        <textarea id="noteGifts"></textarea>
+        <div class="note-print" id="noteGiftsPrint" aria-hidden="true"></div>
+        <label class="field" for="noteUse">How I sense God may want me to use them</label>
+        <textarea id="noteUse"></textarea>
+        <div class="note-print" id="noteUsePrint" aria-hidden="true"></div>
+      </div>
+      <div class="actions no-print">
+        <button id="printBtn" class="btn primary" type="button">Print or save as PDF</button>
+        <button id="copyBtn" class="btn" type="button">Copy results</button>
+        <button id="editBtn" class="btn" type="button">Change answers</button>
+        <button id="resetRes" class="btn" type="button">Start over</button>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot">Survey statements and scoring key &copy; 2003 Lifeway Christian Resources, revised 2022. This page reads the statements from <a id="pdfLink" target="_blank" rel="noopener">Lifeway&rsquo;s PDF</a> on Lifeway&rsquo;s website and keeps them in this browser, so later visits load faster. Your answers are saved only in this browser on this device.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PDF_URL = 'https://s7d9.scene7.com/is/content/LifeWayChristianResources/Spiritual%5FGifts%5FAssessmentpdf.pdf';
+  var PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  var STORE_KEY = 'spiritual-gifts-survey-v1';
+  var CACHE_KEY = 'spiritual-gifts-survey-statements-v1'; // statements this browser read from the PDF, for offline use
+  var REFRESH_MS = 7 * 24 * 60 * 60 * 1000;               // re-read the PDF in the background after a week
+  var KEY_NOTE = ' This copy’s scoring key differs from the built-in one, so the PDF’s own key is used.';
+  var N = 80, PER_GIFT = 5, MAX = 25;
+
+  var SCALE = [
+    [1, 'Not true of me'],
+    [2, 'Now and then (about 25%)'],
+    [3, 'About half the time'],
+    [4, 'Usually true of me'],
+    [5, 'Very true of me']
+  ];
+
+  // Scoring key: the five statement numbers added up for each gift (from the PDF's scoring page).
+  var GIFTS = [
+    ['Leadership',     [6, 16, 27, 43, 65],  'Sets direction and motivates people to pursue it together.'],
+    ['Administration', [1, 17, 31, 47, 59],  'Turns goals into workable plans and keeps the details on track.'],
+    ['Teaching',       [2, 18, 33, 61, 73],  'Helps others learn and grow by making Bible truth clear.'],
+    ['Knowledge',      [9, 24, 39, 68, 79],  'Digs deep into the Bible and gathers insight others can draw on.'],
+    ['Wisdom',         [3, 19, 48, 62, 74],  'Sees what to do in a situation and gives sound, godly counsel.'],
+    ['Prophecy',       [10, 25, 40, 54, 69], 'Speaks God’s truth boldly, even when it is a hard message.'],
+    ['Discernment',    [11, 26, 41, 55, 70], 'Tells truth from error and recognizes what is really from God.'],
+    ['Exhortation',    [20, 34, 49, 63, 75], 'Comes alongside people to encourage, strengthen and spur them on.'],
+    ['Shepherding',    [4, 21, 35, 50, 76],  'Watches over a group of believers, guiding and caring for them long-term.'],
+    ['Faith',          [12, 28, 42, 56, 80], 'Believes God for great things and stays steady when others waver.'],
+    ['Evangelism',     [5, 36, 51, 64, 77],  'Leads people to faith by sharing the good news naturally and clearly.'],
+    ['Apostleship',    [13, 29, 44, 57, 71], 'Pioneers new churches and ministries, often across cultures.'],
+    ['Service/Helps',  [14, 30, 46, 58, 72], 'Spots practical needs and quietly gets to work meeting them.'],
+    ['Mercy',          [7, 22, 37, 52, 66],  'Feels deeply for people in pain and steps in with comfort and care.'],
+    ['Giving',         [8, 23, 38, 53, 67],  'Shares money and possessions generously to meet needs and support God’s work.'],
+    ['Hospitality',    [15, 32, 45, 60, 78], 'Opens home and heart so guests and newcomers feel they belong.']
+  ].map(function (g, idx) { return { name: g[0], items: g[1], desc: g[2], idx: idx }; });
+
+  var KEY = GIFTS;          // replaced only if the loaded PDF carries a different, valid key
+  var statements = null;    // {1: '...', ..., 80: '...'} once read from the PDF
+  var pdfState = 'loading'; // loading | ok | failed
+  var advanceTimer = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function sortedNums(a) { return a.slice().sort(function (x, y) { return x - y; }); }
+  function isPartition(lists) {
+    var all = sortedNums([].concat.apply([], lists));
+    if (all.length !== N) return false;
+    for (var i = 0; i < N; i++) if (all[i] !== i + 1) return false;
+    return true;
+  }
+  if (!isPartition(GIFTS.map(function (g) { return g.items; }))) console.error('Built-in scoring key is invalid');
+
+  // ---------- saved state ----------
+  function blankState() { return { answers: {}, pos: 1, view: 'quiz', sort: 'score', notes: { gifts: '', use: '' } }; }
+  function loadState() {
+    var s = blankState();
+    try {
+      var raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        if (raw.answers && typeof raw.answers === 'object') {
+          Object.keys(raw.answers).forEach(function (k) {
+            var n = Number(k), v = Number(raw.answers[k]);
+            if (Number.isInteger(n) && n >= 1 && n <= N && Number.isInteger(v) && v >= 1 && v <= 5) s.answers[n] = v;
+          });
+        }
+        if (Number.isInteger(raw.pos) && raw.pos >= 1 && raw.pos <= N) s.pos = raw.pos;
+        if (raw.view === 'results') s.view = 'results';
+        if (raw.sort === 'survey') s.sort = 'survey';
+        if (raw.notes && typeof raw.notes === 'object') {
+          s.notes.gifts = typeof raw.notes.gifts === 'string' ? raw.notes.gifts : '';
+          s.notes.use = typeof raw.notes.use === 'string' ? raw.notes.use : '';
+        }
+      }
+    } catch (e) { /* storage unavailable: start fresh */ }
+    return s;
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* not saved */ } }
+
+  var state = loadState();
+  function answeredCount() { var c = 0; for (var n = 1; n <= N; n++) if (state.answers[n]) c++; return c; }
+  function firstUnanswered(from) {
+    for (var i = 0; i < N; i++) { var n = ((from - 1 + i) % N) + 1; if (!state.answers[n]) return n; }
+    return 0;
+  }
+  if (state.view === 'results' && answeredCount() < N) state.view = 'quiz';
+
+  // ---------- quiz UI ----------
+  var optBtns = SCALE.map(function (s) {
+    var b = el('button', 'opt');
+    b.type = 'button';
+    b.dataset.v = s[0];
+    b.append(el('span', 'num', String(s[0])), el('span', 'lab', s[1]));
+    // e.detail > 1 = second click of a double-click; ignore it so it can't answer the next statement unread.
+    b.addEventListener('click', function (e) { if (e.detail > 1) return; answer(s[0]); });
+    $('scale').appendChild(b);
+    return b;
+  });
+
+  var cells = [];
+  for (var n = 1; n <= N; n++) {
+    (function (k) {
+      var c = el('button', 'cell', String(k));
+      c.type = 'button';
+      c.addEventListener('click', function () { go(k); });
+      $('grid').appendChild(c);
+      cells[k] = c;
+    })(n);
+  }
+
+  function renderQuiz() {
+    var n = state.pos, a = state.answers[n];
+    $('qnum').textContent = n;
+    var qt = $('qtext'), txt;
+    if (statements) txt = statements[n];
+    else if (pdfState === 'loading') txt = 'Loading statement ' + n + '…';
+    else txt = 'Read statement ' + n + ' in the PDF, then choose how true it is of you.';
+    if (qt.textContent !== txt) qt.textContent = txt; // unchanged text is not re-announced by screen readers
+    qt.classList.toggle('pending', !statements);
+    optBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.v) === a)); });
+    $('qstate').textContent = a ? 'Your answer: ' + a : '';
+    $('prev').disabled = n === 1;
+    $('next').disabled = n === N;
+
+    var c = answeredCount(), left = N - c;
+    $('count').textContent = c + ' of ' + N + ' answered';
+    $('pfill').style.width = (c / N * 100) + '%';
+    for (var k = 1; k <= N; k++) {
+      var cell = cells[k], v = state.answers[k];
+      cell.classList.toggle('done', !!v);
+      cell.classList.toggle('cur', k === n);
+      cell.setAttribute('aria-label', 'Statement ' + k + (v ? ', answered ' + v : ', not answered'));
+      if (k === n) cell.setAttribute('aria-current', 'step'); else cell.removeAttribute('aria-current');
+    }
+    $('finishBtn').disabled = left > 0;
+    var hint = $('finishHint');
+    hint.textContent = '';
+    if (left) {
+      hint.append(document.createTextNode(left + ' left to answer. '));
+      var nu = firstUnanswered(n);
+      if (nu && nu !== n) {
+        var jump = el('button', 'linkbtn', 'Go to statement ' + nu);
+        jump.type = 'button';
+        jump.addEventListener('click', function () { go(nu); });
+        hint.append(jump);
+      }
+    } else {
+      hint.textContent = 'All 80 answered. You can still change any answer.';
+    }
+  }
+
+  function go(n) {
+    state.pos = Math.min(N, Math.max(1, n));
+    save();
+    renderQuiz();
+  }
+
+  function answer(v) {
+    if (state.view !== 'quiz') return;
+    var n = state.pos, wasComplete = answeredCount() === N;
+    state.answers[n] = v;
+    save();
+    renderQuiz();
+    clearTimeout(advanceTimer);
+    advanceTimer = setTimeout(function () {
+      if (state.pos !== n || state.view !== 'quiz') return;
+      var next = firstUnanswered(n % N + 1);
+      if (next) { go(next); releaseOptionFocus(); return; }
+      if (!wasComplete || n === N) {
+        var f = $('finishBtn');
+        f.focus();
+        f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+      }
+      go(n + 1);
+      releaseOptionFocus();
+    }, 200);
+  }
+
+  // After moving on, take focus off the answer button just used so it doesn't look pre-selected.
+  // The statement text is a live region, so screen readers still hear the new statement once.
+  function releaseOptionFocus() {
+    var a = document.activeElement;
+    if (a && a.classList && a.classList.contains('opt')) a.blur();
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (state.view !== 'quiz' || e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (/^[1-5]$/.test(e.key)) { e.preventDefault(); if (e.repeat) return; answer(Number(e.key)); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); go(state.pos + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(state.pos - 1); }
+  });
+
+  $('prev').addEventListener('click', function () { go(state.pos - 1); });
+  $('next').addEventListener('click', function () { go(state.pos + 1); });
+  $('finishBtn').addEventListener('click', function () { if (answeredCount() === N) show('results', true); });
+  $('editBtn').addEventListener('click', function () { show('quiz', true); });
+
+  // ---------- results ----------
+  function scores() {
+    return KEY.map(function (g) {
+      var parts = g.items.map(function (i) { return [i, state.answers[i] || 0]; });
+      var total = parts.reduce(function (s, p) { return s + p[1]; }, 0);
+      return { name: g.name, desc: g.desc, idx: g.idx, parts: parts, total: total };
+    });
+  }
+  function ranked(sc) { return sc.slice().sort(function (a, b) { return b.total - a.total || a.idx - b.idx; }); }
+  function topGroup(sc) {
+    var r = ranked(sc), cut = r[Math.min(2, r.length - 1)].total;
+    return r.filter(function (s) { return s.total >= cut; });
+  }
+  function rankOf(s, sc) { return 1 + sc.filter(function (o) { return o.total > s.total; }).length; }
+  function isTied(s, sc) { return sc.some(function (o) { return o !== s && o.total === s.total; }); }
+
+  function renderResults() {
+    var sc = scores(), top = topGroup(sc);
+    var topNames = {};
+    top.forEach(function (s) { topNames[s.name] = true; });
+
+    var tops = $('tops');
+    tops.textContent = '';
+    top.forEach(function (s) {
+      var d = el('div', 'top');
+      d.append(
+        el('div', 'rank', 'Rank ' + rankOf(s, sc) + (isTied(s, sc) ? ' (tie)' : '')),
+        el('div', 'gname', s.name),
+        el('div', 'gscore', s.total + ' of ' + MAX),
+        el('p', null, s.desc)
+      );
+      tops.append(d);
+    });
+    $('topNote').textContent = top.length > 3
+      ? 'Your highest totals. Some gifts are tied, so ' + top.length + ' are shown.'
+      : 'Your three highest totals. Longer bars below are where you appear strongest.';
+
+    var list = state.sort === 'survey' ? sc : ranked(sc);
+    var chart = $('chart');
+    chart.textContent = '';
+    list.forEach(function (s) {
+      var row = el('div', 'row' + (topNames[s.name] ? ' is-top' : ''));
+      row.setAttribute('role', 'listitem');
+      row.setAttribute('aria-label', s.name + ': ' + s.total + ' of ' + MAX);
+      var name = el('div', 'name', s.name);
+      name.title = s.desc;
+      var track = el('div', 'track'), fill = el('div', 'fill');
+      fill.style.width = (s.total / MAX * 100) + '%';
+      track.append(fill);
+      var val = el('div', 'val', String(s.total));
+      [name, track, val].forEach(function (x) { x.setAttribute('aria-hidden', 'true'); });
+      row.append(name, track, val);
+      chart.append(row);
+    });
+    document.querySelectorAll('.seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.sort === state.sort));
+    });
+
+    var ticks = $('ticks');
+    ticks.textContent = '';
+    [0, 5, 10, 15, 20, 25].forEach(function (t) {
+      var sp = el('span', null, String(t));
+      sp.style.left = (t / MAX * 100) + '%';
+      ticks.append(sp);
+    });
+
+    var tb = $('tbody');
+    tb.textContent = '';
+    sc.forEach(function (s) {
+      var tr = el('tr'), chips = el('div', 'chips');
+      s.parts.forEach(function (p) { chips.append(el('span', 'chip', p[0] + ' → ' + p[1])); });
+      var td = el('td');
+      td.append(chips);
+      tr.append(el('td', null, s.name), td, el('td', 'num', String(s.total)));
+      tb.append(tr);
+    });
+
+    $('noteGifts').value = state.notes.gifts;
+    $('noteUse').value = state.notes.use;
+    syncPrintNotes();
+    $('noteGifts').placeholder = 'For example: ' + top.slice(0, 3).map(function (s) { return s.name; }).join(', ');
+  }
+
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () { state.sort = b.dataset.sort; save(); renderResults(); });
+  });
+  // Textareas print as fixed boxes that clip long notes, so a full-height copy of each note is printed instead.
+  function syncPrintNotes() {
+    $('noteGiftsPrint').textContent = $('noteGifts').value;
+    $('noteUsePrint').textContent = $('noteUse').value;
+  }
+  $('noteGifts').addEventListener('input', function (e) { state.notes.gifts = e.target.value; save(); syncPrintNotes(); });
+  $('noteUse').addEventListener('input', function (e) { state.notes.use = e.target.value; save(); syncPrintNotes(); });
+
+  function resultsText() {
+    var sc = scores(), top = topGroup(sc);
+    var date = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    var lines = [
+      'Spiritual Gifts Survey results (' + date + ')',
+      '',
+      'Strongest gifts: ' + top.map(function (s) { return s.name + ' (' + s.total + ')'; }).join(', '),
+      '',
+      'All gifts (out of ' + MAX + '):'
+    ];
+    ranked(sc).forEach(function (s) { lines.push(rankOf(s, sc) + '. ' + s.name + ' - ' + s.total); });
+    if (state.notes.gifts.trim()) lines.push('', 'Gifts I’m starting to see: ' + state.notes.gifts.trim());
+    if (state.notes.use.trim()) lines.push((state.notes.gifts.trim() ? '' : '\n') + 'How I sense God may want me to use them: ' + state.notes.use.trim());
+    return lines.join('\n');
+  }
+  function flash(btn, text) {
+    var old = btn.dataset.label || btn.textContent;
+    btn.dataset.label = old;
+    btn.textContent = text;
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () { btn.textContent = old; }, 1600);
+  }
+  $('copyBtn').addEventListener('click', function () {
+    var btn = this, text = resultsText();
+    function fallback() {
+      var ta = el('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      flash(btn, ok ? 'Copied ✓' : 'Copy failed');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { flash(btn, 'Copied ✓'); }, fallback);
+    } else fallback();
+  });
+  $('printBtn').addEventListener('click', function () { window.print(); });
+  window.addEventListener('beforeprint', function () { $('breakdown').open = true; syncPrintNotes(); });
+
+  function setupReset(btn) {
+    btn.addEventListener('click', function () {
+      var box = el('span', 'confirm');
+      var yes = el('button', 'btn', 'Yes, clear'), no = el('button', 'btn', 'Cancel');
+      yes.type = 'button'; no.type = 'button';
+      box.append(document.createTextNode('Clear all answers and notes?'), yes, no);
+      btn.hidden = true;
+      btn.after(box);
+      yes.focus();
+      no.addEventListener('click', function () { box.remove(); btn.hidden = false; btn.focus(); });
+      yes.addEventListener('click', function () {
+        box.remove();
+        btn.hidden = false;
+        clearTimeout(advanceTimer);
+        state = blankState();
+        save();
+        show('quiz', true);
+      });
+    });
+  }
+  setupReset($('resetQuiz'));
+  setupReset($('resetRes'));
+
+  function showView(view) {
+    $('quiz').hidden = view !== 'quiz';
+    $('results').hidden = view !== 'results';
+    if (view === 'results') renderResults(); else renderQuiz();
+  }
+  function show(view, moveFocus) {
+    state.view = view;
+    save();
+    showView(view);
+    window.scrollTo(0, 0);
+    if (moveFocus) $(view === 'results' ? 'resultsTitle' : 'qtext').focus({ preventScroll: true });
+  }
+
+  // Another tab (or an older copy of this page) may have saved newer answers. Re-read them
+  // when storage changes or this tab comes back into view, so a stale tab never writes over them.
+  function syncFromStorage() {
+    var raw;
+    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { return; }
+    if (raw === null || raw === JSON.stringify(state)) return;
+    clearTimeout(advanceTimer);
+    state = loadState();
+    if (state.view === 'results' && answeredCount() < N) state.view = 'quiz';
+    showView(state.view);
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === STORE_KEY) syncFromStorage();
+    else if (e.key === CACHE_KEY && !statements) applyCache(); // another tab just loaded the statements
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    syncFromStorage();
+    if (Date.now() - lastTry > 60000) autoRetry();
+  });
+  window.addEventListener('online', autoRetry);
+
+  // ---------- statements saved in this browser (offline use) ----------
+  function validStatements(st) {
+    if (!st || typeof st !== 'object') return false;
+    for (var n = 1; n <= N; n++) if (typeof st[n] !== 'string' || st[n].trim().length < 8) return false;
+    return true;
+  }
+  function validKeyLists(lists) {
+    return Array.isArray(lists) && lists.length === GIFTS.length &&
+      lists.every(function (l) { return Array.isArray(l) && l.length === PER_GIFT && l.every(Number.isInteger); }) &&
+      isPartition(lists);
+  }
+  function keyFromLists(lists) {
+    return GIFTS.map(function (g, i) { return { name: g.name, items: lists[i].slice(), desc: g.desc, idx: g.idx }; });
+  }
+  function readCache() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (!c || typeof c !== 'object' || !validStatements(c.statements)) return null;
+      if (c.key != null && !validKeyLists(c.key)) return null;
+      return c;
+    } catch (e) { return null; }
+  }
+  function writeCache(st, key) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        savedAt: Date.now(),
+        statements: st,
+        key: key === GIFTS ? null : key.map(function (g) { return g.items; })
+      }));
+      return true;
+    } catch (e) { return false; }
+  }
+  function applyCache() {
+    var c = readCache();
+    if (!c) return null;
+    loadSeq++; // a load still in flight must not overwrite this
+    statements = c.statements;
+    KEY = c.key ? keyFromLists(c.key) : GIFTS;
+    pdfState = 'ok';
+    setStatus('ok', 'All 80 statements ready.' + (c.key ? KEY_NOTE : ''));
+    if (state.view === 'quiz') renderQuiz(); else renderResults();
+    return c;
+  }
+
+  // ---------- reading the statements from the PDF ----------
+  function setStatus(kind, msg, readerMissing) {
+    var box = $('status');
+    box.className = 'status' + (kind === 'ok' ? ' ok' : kind === 'failed' ? ' warn' : '');
+    box.textContent = '';
+    box.append(el('span', 'dot'), el('span', 'msg', msg));
+    if (kind === 'failed') {
+      var tools = el('span', 'tools');
+      var retry = el('button', 'linkbtn', 'Try again');
+      retry.type = 'button';
+      retry.addEventListener('click', function () { usePdf(fetchLifeway, false); });
+      tools.append(retry);
+      if (!readerMissing) { // a saved copy still needs the PDF reader, so only offer it when the reader loaded
+        var pick = el('button', 'linkbtn', 'Load a saved copy of the PDF');
+        pick.type = 'button';
+        pick.addEventListener('click', function () { $('fileIn').click(); });
+        tools.append(pick);
+      }
+      var open = el('a', null, 'Open the PDF');
+      open.href = PDF_URL; open.target = '_blank'; open.rel = 'noopener';
+      tools.append(open);
+      box.append(tools, el('span', 'sub', 'You can still answer by statement number with the PDF open beside this page.'));
+    }
+  }
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { s.remove(); reject(new Error('Could not load ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  var pdfjsReady = null;
+  function ensurePdfjs() {
+    if (!pdfjsReady) {
+      var p = (async function () {
+        if (!window.pdfjsLib) await loadScript(PDFJS_BASE + 'pdf.min.js');
+        // Loading the worker code on the page lets PDF.js run without a separate worker (works from a local file).
+        if (!window.pdfjsWorker) await loadScript(PDFJS_BASE + 'pdf.worker.min.js');
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
+      })();
+      pdfjsReady = p;
+      p.catch(function () { if (pdfjsReady === p) pdfjsReady = null; });
+    }
+    return pdfjsReady;
+  }
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise(function (_, reject) {
+      setTimeout(function () { reject(new Error('timeout')); }, ms);
+    })]);
+  }
+  async function fetchLifeway() {
+    var r = await fetch(PDF_URL, { mode: 'cors', credentials: 'omit' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return new Uint8Array(await r.arrayBuffer());
+  }
+
+  function joinParts(parts) {
+    var t = '', end = null;
+    parts.forEach(function (q) {
+      if (end !== null && q.x - end > 1 && !/\s$/.test(t) && !/^\s/.test(q.s)) t += ' ';
+      t += q.s;
+      end = q.x + q.w;
+    });
+    return t.replace(/\s+/g, ' ').trim();
+  }
+  async function readRows(pdf) {
+    var pages = [];
+    for (var p = 1; p <= pdf.numPages; p++) {
+      var page = await pdf.getPage(p);
+      var tc = await page.getTextContent();
+      var rows = [];
+      tc.items.forEach(function (it) {
+        if (typeof it.str !== 'string' || !it.str.trim()) return;
+        var x = it.transform[4], y = it.transform[5];
+        var row = rows.find(function (r) { return Math.abs(r.y - y) <= 1; });
+        if (!row) { row = { y: y, parts: [] }; rows.push(row); }
+        row.parts.push({ x: x, w: it.width || 0, s: it.str });
+      });
+      rows.sort(function (a, b) { return b.y - a.y; });
+      rows.forEach(function (r) {
+        r.parts.sort(function (a, b) { return a.x - b.x; });
+        r.x = r.parts[0].x;
+        r.text = joinParts(r.parts);
+      });
+      pages.push(rows);
+    }
+    return pages;
+  }
+
+  // Statements are numbered "1." to "80." in order; wrapped lines are indented under their statement.
+  function parseStatements(pages) {
+    var out = {}, expect = 1, cur = null;
+    outer:
+    for (var p = 0; p < pages.length; p++) {
+      cur = null;
+      var rows = pages[p];
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var m = r.text.match(/^(\d{1,2})\s*[.)]\s*(.*)$/);
+        if (m && Number(m[1]) === expect && expect <= N) {
+          out[expect] = m[2];
+          cur = { n: expect, x: r.x, y: r.y };
+          expect++;
+          continue;
+        }
+        if (cur && r.x > cur.x + 8 && cur.y - r.y > 0 && cur.y - r.y < 30) {
+          out[cur.n] = /[A-Za-z]-$/.test(out[cur.n]) ? out[cur.n] + r.text : out[cur.n] + ' ' + r.text;
+          cur.y = r.y;
+          continue;
+        }
+        cur = null;
+        if (expect > N) break outer;
+      }
+    }
+    if (expect <= N) return null;
+    for (var n = 1; n <= N; n++) {
+      out[n] = String(out[n] || '').replace(/\s+/g, ' ').trim();
+      if (out[n].length < 8) return null;
+    }
+    return out;
+  }
+
+  // Reads the scoring page: each gift label sits just above a row of "Item N" captions.
+  function parseKey(pages) {
+    var byName = {};
+    GIFTS.forEach(function (g) { byName[g.name.toLowerCase()] = g; });
+    var found = {}, count = 0;
+    pages.forEach(function (rows) {
+      rows.forEach(function (r) {
+        r.parts.forEach(function (q) {
+          var g = byName[q.s.trim().toLowerCase()];
+          if (!g || found[g.name]) return;
+          var below = rows.filter(function (o) {
+            return o.y < r.y && r.y - o.y <= 14 && /Item\s*\d+/i.test(o.text);
+          }).sort(function (a, b) { return b.y - a.y; })[0];
+          if (!below) return;
+          var nums = [], re = /Item\s*(\d+)/gi, m;
+          while ((m = re.exec(below.text))) nums.push(Number(m[1]));
+          found[g.name] = nums;
+          count++;
+        });
+      });
+    });
+    if (count !== GIFTS.length) return null;
+    var lists = GIFTS.map(function (g) { return found[g.name]; });
+    if (lists.some(function (l) { return !l || l.length !== PER_GIFT; })) return null;
+    if (!isPartition(lists)) return null;
+    return GIFTS.map(function (g) { return { name: g.name, items: found[g.name].slice(), desc: g.desc, idx: g.idx }; });
+  }
+  function sameKey(a, b) {
+    return a.every(function (g, i) { return sortedNums(g.items).join() === sortedNums(b[i].items).join(); });
+  }
+
+  var loadSeq = 0, failWhy = '', lastTry = 0, retryTimer = 0;
+  // Automatic retries after a failed first load: quiet (no flicker), at most once a minute while the page is in view,
+  // and never for failures a retry can't fix (PDF layout changed, PDF missing).
+  function autoRetry() {
+    if (pdfState === 'failed' && !/^(layout|HTTP 4)/.test(failWhy) && navigator.onLine !== false) usePdf(fetchLifeway, false, true);
+  }
+  function scheduleRetry() {
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(function () { if (document.visibilityState === 'visible') autoRetry(); }, 60000);
+  }
+  // quiet = background load: no loading or error messages; keeps saved statements (or the current error) on failure.
+  async function usePdf(getBytes, fromFile, quiet) {
+    var seq = ++loadSeq;
+    lastTry = Date.now();
+    clearTimeout(retryTimer);
+    if (!quiet) {
+      if (!statements) pdfState = 'loading';
+      setStatus('loading', fromFile ? 'Reading your PDF…' : 'Loading the statements from Lifeway’s PDF…');
+      if (state.view === 'quiz') renderQuiz();
+    }
+    try {
+      var result = await withTimeout((async function () {
+        try { await ensurePdfjs(); } catch (err) { throw new Error('pdfjs'); }
+        var bytes = await getBytes();
+        var pdf = await window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+        try {
+          var pages = await readRows(pdf);
+          return { st: parseStatements(pages), key: parseKey(pages) };
+        } finally {
+          try { pdf.destroy(); } catch (e) { /* ignore */ }
+        }
+      })(), 30000);
+      if (seq !== loadSeq) return;
+      if (!result.st) throw new Error('layout');
+      statements = result.st;
+      pdfState = 'ok';
+      var keyDiffers = !!(result.key && !sameKey(result.key, GIFTS));
+      KEY = keyDiffers ? result.key : GIFTS;
+      writeCache(statements, KEY);
+      setStatus('ok', 'All 80 statements loaded' + (fromFile ? ' from your copy of the PDF' : '') +
+        '.' + (keyDiffers ? KEY_NOTE : ''));
+    } catch (e) {
+      var why = e && e.message;
+      // A stalled script load would otherwise be reused by every retry; let the next attempt request it again.
+      if (why === 'timeout') pdfjsReady = null;
+      if (seq !== loadSeq) return;
+      console.warn('Spiritual Gifts Survey: could not read the PDF', e);
+      if (quiet) { // background load failed (e.g. offline): keep what is on screen, say nothing
+        if (pdfState === 'failed') { failWhy = String(why || ''); scheduleRetry(); }
+        return;
+      }
+      if (statements) {
+        pdfState = 'ok';
+        setStatus('ok', 'Could not re-read the PDF, so the statements already loaded are still in use.');
+      } else {
+        pdfState = 'failed';
+        setStatus('failed',
+          why === 'layout' ? 'The PDF opened, but its 80 statements could not be read from it.'
+          : why === 'pdfjs' ? 'The PDF reader (from cdnjs.cloudflare.com) could not be downloaded. The first visit on a device needs the internet; it loads by itself once you’re online.'
+          : why === 'timeout' ? 'Loading took too long. The first visit on a device needs the internet; it loads by itself once you’re online.'
+          : fromFile ? 'That file could not be read as the survey PDF.'
+          : 'Could not load the statements from Lifeway’s PDF. The first visit on a device needs the internet; it loads by itself once you’re online.',
+          why === 'pdfjs');
+        failWhy = String(why || '');
+        scheduleRetry();
+      }
+    }
+    if (state.view === 'quiz') renderQuiz(); else renderResults();
+  }
+
+  $('fileIn').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (f) usePdf(function () { return f.arrayBuffer().then(function (b) { return new Uint8Array(b); }); }, true);
+  });
+
+  $('pdfLink').href = PDF_URL;
+  var cached = applyCache();
+  show(state.view);
+  if (!cached) usePdf(fetchLifeway, false);
+  else {
+    var age = Date.now() - Number(cached.savedAt); // a negative age means the clock was wrong when saving: refresh
+    if (!(age >= 0 && age < REFRESH_MS)) usePdf(fetchLifeway, false, true);
+  }
+})();
+</script>
+</body>
+</html>
