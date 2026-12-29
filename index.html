@@ -122,8 +122,8 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:16px;padding:10px;bor
 #copyBox{margin-top:8px;min-height:140px;font-size:14px}
 .foot{margin-top:28px;font-size:12.5px;color:var(--muted)}
 
-input[type="text"],input[type="email"]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)}
-input[type="text"]:focus-visible,input[type="email"]:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+input[type="text"]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)}
+input[type="text"]:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .err{color:var(--err);font-size:14px;margin:10px 0 0}
 .who{font-size:14px;color:var(--muted);margin:0}
 .who strong{color:var(--text)}
@@ -206,10 +206,8 @@ a.btn{display:inline-block;text-decoration:none}
         <form id="intakeForm" novalidate>
           <label class="field" for="inName">Your name</label>
           <input id="inName" name="name" type="text" autocomplete="name" maxlength="80" required>
-          <label class="field" for="inEmail">Email <span class="hint">(optional, to email yourself your results)</span></label>
-          <input id="inEmail" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120">
           <p id="intakeErr" class="err" role="alert" hidden></p>
-          <p class="hint">Your name, email and answers stay in this browser on this device. This page sends nothing anywhere.</p>
+          <p class="hint">Your name and answers stay in this browser on this device. This page sends nothing anywhere.</p>
           <div class="intake-actions"><button id="startBtn" class="btn primary" type="submit">Start the survey</button></div>
         </form>
       </div>
@@ -278,7 +276,6 @@ a.btn{display:inline-block;text-decoration:none}
       </div>
       <div class="actions no-print">
         <button id="pdfBtn" class="btn primary" type="button">Save or share PDF</button>
-        <a id="emailBtn" class="btn" href="mailto:">Email my results</a>
         <button id="copyBtn" class="btn" type="button">Copy results</button>
         <button id="editBtn" class="btn" type="button">Change answers</button>
         <button id="resetRes" class="btn" type="button">Start over</button>
@@ -358,7 +355,7 @@ a.btn{display:inline-block;text-decoration:none}
   if (!isPartition(GIFTS.map(function (g) { return g.items; }))) console.error('Built-in scoring key is invalid');
 
   // ---------- saved state ----------
-  function blankState() { return { person: { name: '', email: '' }, answers: {}, pos: 1, view: 'intake', sort: 'score', notes: { gifts: '', use: '' } }; }
+  function blankState() { return { person: { name: '' }, answers: {}, pos: 1, view: 'intake', sort: 'score', notes: { gifts: '', use: '' } }; }
   function loadState() {
     var s = blankState();
     try {
@@ -379,7 +376,6 @@ a.btn{display:inline-block;text-decoration:none}
         }
         if (raw.person && typeof raw.person === 'object') {
           s.person.name = typeof raw.person.name === 'string' ? raw.person.name.slice(0, 80) : '';
-          s.person.email = typeof raw.person.email === 'string' ? raw.person.email.slice(0, 120) : '';
         }
       }
     } catch (e) { /* storage unavailable: start fresh */ }
@@ -512,30 +508,25 @@ a.btn{display:inline-block;text-decoration:none}
   $('finishBtn').addEventListener('click', function () { if (answeredCount() === N) show('results', true); });
   $('editBtn').addEventListener('click', function () { show('quiz', true); });
 
-  // ---------- intake (name and optional email) ----------
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // ---------- intake (name) ----------
   var returnView = 'quiz';
   function todayText() { return new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); }
   function renderIntake() {
     $('inName').value = state.person.name;
-    $('inEmail').value = state.person.email;
     $('intakeErr').hidden = true;
     $('startBtn').textContent = answeredCount() ? 'Continue the survey' : 'Start the survey';
   }
   $('intakeForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = $('inName').value.replace(/\s+/g, ' ').trim();
-    var email = $('inEmail').value.trim();
-    var err = !name ? 'Please enter your name.'
-      : (email && !EMAIL_RE.test(email)) ? 'Please check the email address, or leave it blank.' : '';
-    if (err) {
+    if (!name) {
       var p = $('intakeErr');
-      p.textContent = err;
+      p.textContent = 'Please enter your name.';
       p.hidden = false;
-      (name ? $('inEmail') : $('inName')).focus();
+      $('inName').focus();
       return;
     }
-    state.person = { name: name, email: email };
+    state.person = { name: name };
     show(returnView === 'results' && answeredCount() === N ? 'results' : 'quiz', true);
     returnView = 'quiz';
   });
@@ -638,15 +629,6 @@ a.btn{display:inline-block;text-decoration:none}
     $('noteGifts').placeholder = 'For example: ' + top.slice(0, 3).map(function (s) { return s.name; }).join(', ');
     var cb = $('copyBox');
     if (!cb.hidden) cb.value = resultsText(); // keep an open copy box current; it is hidden only when the view opens
-    updateEmailLink();
-  }
-
-  // "Email my results" opens the person's own email app with the results filled in; this page sends nothing itself.
-  function updateEmailLink() {
-    var to = state.person.email.trim();
-    var subject = 'Spiritual Gifts Survey results' + (state.person.name ? ' - ' + state.person.name : '');
-    $('emailBtn').href = 'mailto:' + (to ? encodeURIComponent(to).replace(/%40/g, '@') : '') +
-      '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(resultsText());
   }
 
   document.querySelectorAll('.seg button').forEach(function (b) {
@@ -657,8 +639,8 @@ a.btn{display:inline-block;text-decoration:none}
     $('noteGiftsPrint').textContent = $('noteGifts').value;
     $('noteUsePrint').textContent = $('noteUse').value;
   }
-  $('noteGifts').addEventListener('input', function (e) { state.notes.gifts = e.target.value; save(); syncPrintNotes(); updateEmailLink(); });
-  $('noteUse').addEventListener('input', function (e) { state.notes.use = e.target.value; save(); syncPrintNotes(); updateEmailLink(); });
+  $('noteGifts').addEventListener('input', function (e) { state.notes.gifts = e.target.value; save(); syncPrintNotes(); });
+  $('noteUse').addEventListener('input', function (e) { state.notes.use = e.target.value; save(); syncPrintNotes(); });
 
   function resultsText() {
     var sc = scores(), top = topGroup(sc);
