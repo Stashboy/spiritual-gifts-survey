@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spiritual Gifts Survey</title>
 <style>
+/* Layout: one centered column; a statement card with five answer buttons, a progress grid, then a results view. */
 :root{
   --bg:#f4f3ef; --surface:#ffffff; --surface-2:#f9f8f5; --text:#1f2328; --muted:#5b616a;
   --border:#dfdcd4; --accent:#2b5b87; --accent-ink:#ffffff; --accent-soft:#e4edf6;
   --bar:#6a87a6; --bar-top:#2b5b87; --track:#ecebe6; --warn-bg:#fff4da; --warn-ink:#6a4800;
-  --ok:#2d7a4c; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.04);
+  --ok:#2d7a4c; --err:#b3261e; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.04);
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
@@ -17,24 +18,24 @@
     --bg:#121315; --surface:#1b1d20; --surface-2:#212428; --text:#e8e9eb; --muted:#a2a7ae;
     --border:#30343a; --accent:#8bb9e4; --accent-ink:#0d1824; --accent-soft:#1e2b39;
     --bar:#5f7a95; --bar-top:#8bb9e4; --track:#262a2f; --warn-bg:#382d12; --warn-ink:#f1d48c;
-    --ok:#73cf9a; --shadow:none; color-scheme:dark;
+    --ok:#73cf9a; --err:#f2b8b5; --shadow:none; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#121315; --surface:#1b1d20; --surface-2:#212428; --text:#e8e9eb; --muted:#a2a7ae;
   --border:#30343a; --accent:#8bb9e4; --accent-ink:#0d1824; --accent-soft:#1e2b39;
   --bar:#5f7a95; --bar-top:#8bb9e4; --track:#262a2f; --warn-bg:#382d12; --warn-ink:#f1d48c;
-  --ok:#73cf9a; --shadow:none; color-scheme:dark;
+  --ok:#73cf9a; --err:#f2b8b5; --shadow:none; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-.wrap{max-width:780px;margin:0 auto;padding:28px 16px 56px}
-h1{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.wrap{max-width:780px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
 h2{font-size:21px;line-height:1.3;margin:0 0 4px}
 h3{font-size:16px;line-height:1.3;margin:0}
 .lede{color:var(--muted);margin:0 0 16px;max-width:62ch}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow);min-width:0}
 .stack>*+*{margin-top:14px}
 [hidden]{display:none!important}
 a{color:var(--accent)}
@@ -104,6 +105,7 @@ a{color:var(--accent)}
 .axis{font-size:11px;color:var(--muted);margin-top:2px}
 .axis .ticks{position:relative;height:16px}
 .axis .ticks span{position:absolute;top:0;transform:translateX(-50%)}
+.table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--border);vertical-align:top}
 th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
@@ -113,11 +115,21 @@ td.num{font-weight:600}
 .chip{font-size:12px;padding:1px 7px;border-radius:999px;background:var(--track);white-space:nowrap;font-variant-numeric:tabular-nums}
 details summary{cursor:pointer;font-weight:600}
 label.field{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);resize:vertical}
+textarea{width:100%;min-height:64px;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);resize:vertical}
 .note-print{display:none}
 #resultsTitle:focus{outline:none}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#copyBox{margin-top:8px;min-height:140px;font-size:14px}
 .foot{margin-top:28px;font-size:12.5px;color:var(--muted)}
+
+input[type="text"],input[type="email"]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)}
+input[type="text"]:focus-visible,input[type="email"]:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.err{color:var(--err);font-size:14px;margin:10px 0 0}
+.who{font-size:14px;color:var(--muted);margin:0}
+.who strong{color:var(--text)}
+#quizWho{margin-bottom:2px}
+.intake-actions{margin-top:16px}
+a.btn{display:inline-block;text-decoration:none}
 
 @media (max-width:560px){
   h1{font-size:24px}
@@ -131,6 +143,9 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
   .row,.axis{grid-template-columns:104px 1fr 26px;gap:8px}
   .row .name{font-size:13px}
 }
+@media (prefers-reduced-motion: reduce){
+  .opt,.pbar>i{transition:none}
+}
 @media (forced-colors: active){
   .opt[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
   .cell.done{border:2px solid CanvasText}
@@ -139,11 +154,13 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
   .fill,.row.is-top .fill,.pbar>i{background:Highlight}
 }
 @media print{
+  /* No page margin = no room for the browser's own header/footer (date, title, file location). */
+  @page{margin:0}
   :root:not([data-theme="none"]){--bg:#fff;--surface:#fff;--surface-2:#fff;--text:#000;--muted:#444;--border:#bbb;--track:#eee;--bar:#6a87a6;--bar-top:#1f4a72;--accent:#1f4a72;--accent-soft:#e4edf6;color-scheme:light}
   body{background:#fff;color:#000}
-  .no-print,#quiz,.status{display:none!important}
+  .no-print,#quiz,#intake,.status{display:none!important}
   .card{box-shadow:none;break-inside:avoid;padding:12px 14px;border-radius:10px}
-  .wrap{padding:0;max-width:none}
+  .wrap{padding:12mm 14mm;max-width:none;-webkit-box-decoration-break:clone;box-decoration-break:clone} /* margin on every page */
   body{font-size:12px}
   h1{font-size:20px;margin-bottom:8px}
   h2{font-size:16px}
@@ -170,6 +187,7 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
   .note-print{display:block;white-space:pre-wrap;min-height:2.6em;padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px}
 }
 </style>
+<noscript><style>#quiz,#intake{display:none}</style></noscript>
 </head>
 <body>
 <div class="wrap">
@@ -179,10 +197,26 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
   </header>
 
   <div id="status" class="status" role="status" aria-live="polite"></div>
-  <input type="file" id="fileIn" accept="application/pdf,.pdf" hidden>
+  <noscript><div class="status warn"><span class="dot"></span><span class="msg">This survey can&rsquo;t run in this viewer because it blocks the page&rsquo;s code. Open the file in a web browser instead: on Android, Files &rsaquo; Open with &rsaquo; Chrome; on a PC, Chrome or Edge.</span></div></noscript>
 
   <main>
-    <section id="quiz" class="stack" aria-label="Survey">
+    <section id="intake" class="stack" aria-label="Before you start" hidden>
+      <div class="card">
+        <h2 id="intakeTitle" tabindex="-1">Before you start</h2>
+        <form id="intakeForm" novalidate>
+          <label class="field" for="inName">Your name</label>
+          <input id="inName" name="name" type="text" autocomplete="name" maxlength="80" required>
+          <label class="field" for="inEmail">Email <span class="hint">(optional, to email yourself your results)</span></label>
+          <input id="inEmail" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120">
+          <p id="intakeErr" class="err" role="alert" hidden></p>
+          <p class="hint">Your name, email and answers stay in this browser on this device. This page sends nothing anywhere.</p>
+          <div class="intake-actions"><button id="startBtn" class="btn primary" type="submit">Start the survey</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="quiz" class="stack" aria-label="Survey" hidden>
+      <p id="quizWho" class="who"></p>
       <div class="card">
         <div class="qmeta"><span>Statement <strong id="qnum">1</strong> of 80</span><span id="qstate"></span></div>
         <p id="qtext" class="qtext pending" aria-live="polite" tabindex="-1"></p>
@@ -207,6 +241,7 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
     <section id="results" class="stack" aria-label="Results" hidden>
       <div class="card">
         <h2 id="resultsTitle" tabindex="-1">Your strongest gifts</h2>
+        <p id="resWho" class="who"></p>
         <p id="topNote" class="hint" style="margin:0"></p>
         <div id="tops" class="tops"></div>
       </div>
@@ -224,10 +259,12 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
       <div class="card">
         <details id="breakdown">
           <summary>How each total was added up</summary>
-          <table>
-            <thead><tr><th>Gift</th><th>Statement &rarr; your answer</th><th class="num">Total</th></tr></thead>
-            <tbody id="tbody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Gift</th><th>Statement &rarr; your answer</th><th class="num">Total</th></tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
         </details>
       </div>
       <div class="card">
@@ -240,26 +277,34 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
         <div class="note-print" id="noteUsePrint" aria-hidden="true"></div>
       </div>
       <div class="actions no-print">
-        <button id="printBtn" class="btn primary" type="button">Print or save as PDF</button>
+        <button id="pdfBtn" class="btn primary" type="button">Save or share PDF</button>
+        <a id="emailBtn" class="btn" href="mailto:">Email my results</a>
         <button id="copyBtn" class="btn" type="button">Copy results</button>
         <button id="editBtn" class="btn" type="button">Change answers</button>
         <button id="resetRes" class="btn" type="button">Start over</button>
       </div>
+      <textarea id="copyBox" class="no-print" readonly hidden aria-label="Your results as text"></textarea>
     </section>
   </main>
 
-  <p class="foot">Survey statements and scoring key &copy; 2003 Lifeway Christian Resources, revised 2022. This page reads the statements from <a id="pdfLink" target="_blank" rel="noopener">Lifeway&rsquo;s PDF</a> on Lifeway&rsquo;s website and keeps them in this browser, so later visits load faster. Your answers are saved only in this browser on this device.</p>
+  <p class="foot">Survey statements and scoring key &copy; 2003 Lifeway Christian Resources, revised 2022. <span id="footSrc"></span> Your name and answers are saved only in this browser.</p>
 </div>
 
+<script type="application/octet-stream" id="pdfData">
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 (function () {
   'use strict';
 
-  var PDF_URL = 'https://s7d9.scene7.com/is/content/LifeWayChristianResources/Spiritual%5FGifts%5FAssessmentpdf.pdf';
-  var PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  var PDF_PUBLIC = 'https://s7d9.scene7.com/is/content/LifeWayChristianResources/Spiritual%5FGifts%5FAssessmentpdf.pdf';
   var STORE_KEY = 'spiritual-gifts-survey-v1';
-  var CACHE_KEY = 'spiritual-gifts-survey-statements-v1'; // statements this browser read from the PDF, for offline use
-  var REFRESH_MS = 7 * 24 * 60 * 60 * 1000;               // re-read the PDF in the background after a week
+  var MODE = 'web'; // 'embedded' = PDF and PDF reader inside this file; 'web' = read Lifeway's PDF online
+  var CACHE_KEY = 'spiritual-gifts-survey-statements-v1'; // web mode: statements kept from the last load
+  var REFRESH_MS = 7 * 24 * 60 * 60 * 1000;               // web mode: re-read the PDF quietly after a week
   var KEY_NOTE = ' This copy’s scoring key differs from the built-in one, so the PDF’s own key is used.';
   var N = 80, PER_GIFT = 5, MAX = 25;
 
@@ -291,7 +336,7 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
     ['Hospitality',    [15, 32, 45, 60, 78], 'Opens home and heart so guests and newcomers feel they belong.']
   ].map(function (g, idx) { return { name: g[0], items: g[1], desc: g[2], idx: idx }; });
 
-  var KEY = GIFTS;          // replaced only if the loaded PDF carries a different, valid key
+  var KEY = GIFTS;          // replaced only if the PDF carries a different, valid key
   var statements = null;    // {1: '...', ..., 80: '...'} once read from the PDF
   var pdfState = 'loading'; // loading | ok | failed
   var advanceTimer = 0;
@@ -313,7 +358,7 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
   if (!isPartition(GIFTS.map(function (g) { return g.items; }))) console.error('Built-in scoring key is invalid');
 
   // ---------- saved state ----------
-  function blankState() { return { answers: {}, pos: 1, view: 'quiz', sort: 'score', notes: { gifts: '', use: '' } }; }
+  function blankState() { return { person: { name: '', email: '' }, answers: {}, pos: 1, view: 'intake', sort: 'score', notes: { gifts: '', use: '' } }; }
   function loadState() {
     var s = blankState();
     try {
@@ -326,11 +371,15 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
           });
         }
         if (Number.isInteger(raw.pos) && raw.pos >= 1 && raw.pos <= N) s.pos = raw.pos;
-        if (raw.view === 'results') s.view = 'results';
+        if (raw.view === 'results' || raw.view === 'quiz' || raw.view === 'intake') s.view = raw.view;
         if (raw.sort === 'survey') s.sort = 'survey';
         if (raw.notes && typeof raw.notes === 'object') {
           s.notes.gifts = typeof raw.notes.gifts === 'string' ? raw.notes.gifts : '';
           s.notes.use = typeof raw.notes.use === 'string' ? raw.notes.use : '';
+        }
+        if (raw.person && typeof raw.person === 'object') {
+          s.person.name = typeof raw.person.name === 'string' ? raw.person.name.slice(0, 80) : '';
+          s.person.email = typeof raw.person.email === 'string' ? raw.person.email.slice(0, 120) : '';
         }
       }
     } catch (e) { /* storage unavailable: start fresh */ }
@@ -344,7 +393,11 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
     for (var i = 0; i < N; i++) { var n = ((from - 1 + i) % N) + 1; if (!state.answers[n]) return n; }
     return 0;
   }
-  if (state.view === 'results' && answeredCount() < N) state.view = 'quiz';
+  function fixView() { // no name yet -> intake first; results only with all 80 answered
+    if (!state.person.name.trim()) state.view = 'intake';
+    else if (state.view === 'results' && answeredCount() < N) state.view = 'quiz';
+  }
+  fixView();
 
   // ---------- quiz UI ----------
   var optBtns = SCALE.map(function (s) {
@@ -430,7 +483,7 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
       if (!wasComplete || n === N) {
         var f = $('finishBtn');
         f.focus();
-        f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        f.scrollIntoView({ block: 'center' });
         return;
       }
       go(n + 1);
@@ -458,6 +511,49 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
   $('next').addEventListener('click', function () { go(state.pos + 1); });
   $('finishBtn').addEventListener('click', function () { if (answeredCount() === N) show('results', true); });
   $('editBtn').addEventListener('click', function () { show('quiz', true); });
+
+  // ---------- intake (name and optional email) ----------
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var returnView = 'quiz';
+  function todayText() { return new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); }
+  function renderIntake() {
+    $('inName').value = state.person.name;
+    $('inEmail').value = state.person.email;
+    $('intakeErr').hidden = true;
+    $('startBtn').textContent = answeredCount() ? 'Continue the survey' : 'Start the survey';
+  }
+  $('intakeForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('inName').value.replace(/\s+/g, ' ').trim();
+    var email = $('inEmail').value.trim();
+    var err = !name ? 'Please enter your name.'
+      : (email && !EMAIL_RE.test(email)) ? 'Please check the email address, or leave it blank.' : '';
+    if (err) {
+      var p = $('intakeErr');
+      p.textContent = err;
+      p.hidden = false;
+      (name ? $('inEmail') : $('inName')).focus();
+      return;
+    }
+    state.person = { name: name, email: email };
+    show(returnView === 'results' && answeredCount() === N ? 'results' : 'quiz', true);
+    returnView = 'quiz';
+  });
+  function renderWho() {
+    var n = state.person.name;
+    [['quizWho', 'Taking the survey as '], ['resWho', 'Results for ']].forEach(function (w) {
+      var p = $(w[0]);
+      p.textContent = '';
+      if (!n) return;
+      p.append(document.createTextNode(w[1]), el('strong', null, n));
+      if (w[0] === 'resWho') p.append(document.createTextNode(' · ' + todayText()));
+      var sep = el('span', 'no-print', ' · ');
+      var b = el('button', 'linkbtn no-print', 'Change');
+      b.type = 'button';
+      b.addEventListener('click', function () { returnView = state.view; show('intake', true); });
+      p.append(sep, b);
+    });
+  }
 
   // ---------- results ----------
   function scores() {
@@ -540,6 +636,17 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
     $('noteUse').value = state.notes.use;
     syncPrintNotes();
     $('noteGifts').placeholder = 'For example: ' + top.slice(0, 3).map(function (s) { return s.name; }).join(', ');
+    var cb = $('copyBox');
+    if (!cb.hidden) cb.value = resultsText(); // keep an open copy box current; it is hidden only when the view opens
+    updateEmailLink();
+  }
+
+  // "Email my results" opens the person's own email app with the results filled in; this page sends nothing itself.
+  function updateEmailLink() {
+    var to = state.person.email.trim();
+    var subject = 'Spiritual Gifts Survey results' + (state.person.name ? ' - ' + state.person.name : '');
+    $('emailBtn').href = 'mailto:' + (to ? encodeURIComponent(to).replace(/%40/g, '@') : '') +
+      '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(resultsText());
   }
 
   document.querySelectorAll('.seg button').forEach(function (b) {
@@ -550,14 +657,13 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
     $('noteGiftsPrint').textContent = $('noteGifts').value;
     $('noteUsePrint').textContent = $('noteUse').value;
   }
-  $('noteGifts').addEventListener('input', function (e) { state.notes.gifts = e.target.value; save(); syncPrintNotes(); });
-  $('noteUse').addEventListener('input', function (e) { state.notes.use = e.target.value; save(); syncPrintNotes(); });
+  $('noteGifts').addEventListener('input', function (e) { state.notes.gifts = e.target.value; save(); syncPrintNotes(); updateEmailLink(); });
+  $('noteUse').addEventListener('input', function (e) { state.notes.use = e.target.value; save(); syncPrintNotes(); updateEmailLink(); });
 
   function resultsText() {
     var sc = scores(), top = topGroup(sc);
-    var date = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
     var lines = [
-      'Spiritual Gifts Survey results (' + date + ')',
+      'Spiritual Gifts Survey results' + (state.person.name ? ' for ' + state.person.name : '') + ' (' + todayText() + ')',
       '',
       'Strongest gifts: ' + top.map(function (s) { return s.name + ' (' + s.total + ')'; }).join(', '),
       '',
@@ -573,28 +679,181 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
     btn.dataset.label = old;
     btn.textContent = text;
     clearTimeout(btn._t);
-    btn._t = setTimeout(function () { btn.textContent = old; }, 1600);
+    btn._t = setTimeout(function () { btn.textContent = old; }, 1800);
   }
   $('copyBtn').addEventListener('click', function () {
-    var btn = this, text = resultsText();
-    function fallback() {
-      var ta = el('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.append(ta);
-      ta.select();
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      ta.remove();
-      flash(btn, ok ? 'Copied ✓' : 'Copy failed');
+    var btn = this, text = resultsText(), box = $('copyBox');
+    function showText() { // copying was refused here: show the text so it can be selected and copied by hand
+      box.value = text;
+      box.hidden = false;
+      box.focus();
+      box.select();
+      flash(btn, 'Select the text below to copy');
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { flash(btn, 'Copied ✓'); }, fallback);
-    } else fallback();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { box.hidden = true; flash(btn, 'Copied ✓'); }, showText);
+      } else showText();
+    } catch (e) { showText(); }
   });
-  $('printBtn').addEventListener('click', function () { window.print(); });
+  // ---------- results PDF (made on this device; no browser header/footer or file location) ----------
+  // The PDF's built-in fonts cover Latin-1 only: close letters are kept (e.g. L for the Polish L-stroke,
+  // e for e-circumflex-tilde), anything else (other scripts, emoji) becomes a single '?'.
+  var PDF_MAP = { 'Ł': 'L', 'ł': 'l', 'Đ': 'D', 'đ': 'd', 'Œ': 'OE', 'œ': 'oe', 'ı': 'i' };
+  function pdfSafe(s) {
+    s = String(s);
+    if (s.normalize) s = s.normalize('NFC');
+    return s
+      .replace(/[‘’‚′]/g, "'").replace(/[“”„″]/g, '"')
+      .replace(/[–—−]/g, '-').replace(/→/g, '->').replace(/…/g, '...')
+      .replace(/[   ]/g, ' ').replace(/·/g, '-')
+      .replace(/[^\x09\x0A\x0D\x20-\x7E¡-ÿ]/gu, function (c) {
+        if (PDF_MAP[c]) return PDF_MAP[c];
+        var b = c.normalize ? c.normalize('NFD').replace(/[̀-ͯ]/g, '') : '';
+        return b && /^[\x20-\x7E¡-ÿ]+$/.test(b) ? b : '?';
+      });
+  }
+  function buildPdf() {
+    var J = window.jspdf && window.jspdf.jsPDF;
+    if (!J) throw new Error('pdflib');
+    var doc = new J({ unit: 'pt', format: 'letter' });
+    var W = 612, H = 792, M = 54, y = M;
+    var sc = scores(), top = topGroup(sc), r = ranked(sc), topNames = {};
+    top.forEach(function (s) { topNames[s.name] = true; });
+    function txt(str, x, yy, opts) { doc.text(pdfSafe(str), x, yy, opts); }
+    function ensure(h) { if (y + h > H - M - 16) { doc.addPage(); y = M; } }
+    function section(title, need) {
+      ensure(34 + (need || 0));
+      y += 6;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(31, 35, 40);
+      txt(title, M, y);
+      y += 6;
+      doc.setDrawColor(223, 220, 212); doc.setLineWidth(0.75); doc.line(M, y, W - M, y);
+      y += 16;
+    }
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(31, 35, 40);
+    txt('Spiritual Gifts Survey Results', M, y + 8);
+    y += 30;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(91, 97, 106);
+    // Fixed English date: a phone set to another language would otherwise give characters the PDF font lacks.
+    var pdfDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    txt((state.person.name ? state.person.name + '   |   ' : '') + pdfDate, M, y);
+    y += 20;
+
+    section('Strongest gifts');
+    top.forEach(function (s) {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); // measure the wrap in the font it is drawn in
+      var desc = doc.splitTextToSize(pdfSafe(s.desc), W - 2 * M - 16);
+      ensure(18 + desc.length * 13);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(31, 35, 40);
+      txt('Rank ' + rankOf(s, sc) + (isTied(s, sc) ? ' (tie)' : '') + ':  ' + s.name + '  -  ' + s.total + ' of ' + MAX, M, y);
+      y += 15;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(91, 97, 106);
+      doc.text(desc, M + 16, y);
+      y += desc.length * 13 + 7;
+    });
+
+    var labelW = 112, valW = 28, barX = M + labelW, barW = W - 2 * M - labelW - valW, rowH = 17;
+    section('Gift profile (5 statements per gift, 5-25 points)', r.length * rowH + 16);
+    r.forEach(function (s) {
+      doc.setFont('helvetica', topNames[s.name] ? 'bold' : 'normal'); doc.setFontSize(10); doc.setTextColor(31, 35, 40);
+      txt(s.name, M, y + 9);
+      doc.setFillColor(236, 235, 230); doc.roundedRect(barX, y + 1, barW, 10, 3, 3, 'F');
+      if (topNames[s.name]) doc.setFillColor(43, 91, 135); else doc.setFillColor(106, 135, 166);
+      doc.roundedRect(barX, y + 1, Math.max(6, barW * s.total / MAX), 10, 3, 3, 'F');
+      txt(String(s.total), W - M, y + 9, { align: 'right' });
+      y += rowH;
+    });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(91, 97, 106);
+    [0, 5, 10, 15, 20, 25].forEach(function (t) { txt(String(t), barX + barW * t / MAX, y + 6, { align: 'center' }); });
+    y += 18;
+
+    section('How each total was added up (statement: your answer)', 16 * 15);
+    sc.forEach(function (s) {
+      ensure(15);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(31, 35, 40);
+      txt(s.name, M, y);
+      s.parts.forEach(function (p, k) { txt(p[0] + ': ' + p[1], barX + k * 64, y); }); // fixed columns
+      doc.setFont('helvetica', 'bold');
+      txt(String(s.total), W - M, y, { align: 'right' });
+      y += 15;
+    });
+
+    var notes = [['Gifts I’m starting to see in my life', state.notes.gifts], ['How I sense God may want me to use them', state.notes.use]]
+      .filter(function (n) { return n[1].trim(); });
+    if (notes.length) {
+      y += 10;
+      section('Reflect');
+      notes.forEach(function (n) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); // measure the wrap in the font it is drawn in
+        var lines = doc.splitTextToSize(pdfSafe(n[1].trim()), W - 2 * M);
+        ensure(16);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(31, 35, 40);
+        txt(n[0], M, y);
+        y += 14;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(60, 64, 70);
+        lines.forEach(function (ln) { ensure(13); doc.text(ln, M, y); y += 13; });
+        y += 8;
+      });
+    }
+
+    var pages = doc.getNumberOfPages();
+    for (var i = 1; i <= pages; i++) {
+      doc.setPage(i);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120, 120, 120);
+      txt('Survey statements and scoring key © 2003 Lifeway Christian Resources, revised 2022.', M, H - 30);
+      if (pages > 1) txt('Page ' + i + ' of ' + pages, W - M, H - 30, { align: 'right' });
+    }
+    return doc;
+  }
+  function pdfFileName() {
+    var n = state.person.name.replace(/[\\\/:*?"<>|]+/g, '').trim().slice(0, 40);
+    return 'Spiritual Gifts Results' + (n ? ' - ' + n : '') + '.pdf';
+  }
+  function downloadBlob(blob, fname) {
+    var url = URL.createObjectURL(blob), a = el('a');
+    a.href = url;
+    a.download = fname;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+  var sharing = false;
+  $('pdfBtn').addEventListener('click', function () {
+    var btn = this, blob, fname = pdfFileName();
+    if (sharing) return; // a share sheet is already opening
+    if (MODE === 'web' && !(window.jspdf && window.jspdf.jsPDF)) {
+      // The PDF maker didn't arrive with the page: fetch it now; the next tap (a fresh tap the share sheet needs) uses it.
+      if (btn._loading) return;
+      btn._loading = true;
+      flash(btn, 'Getting the PDF maker…');
+      var sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+      sc.onload = function () { btn._loading = false; flash(btn, 'Ready - tap again'); };
+      sc.onerror = function () { btn._loading = false; sc.remove(); flash(btn, 'No connection - try again'); };
+      document.head.append(sc);
+      return;
+    }
+    try { blob = buildPdf().output('blob'); }
+    catch (e) { console.warn('Spiritual Gifts Survey: PDF not made', e); flash(btn, 'PDF could not be made'); return; }
+    var file = null;
+    try { file = new File([blob], fname, { type: 'application/pdf' }); } catch (e) { file = null; }
+    var touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    if (touch && file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+      // Phones: the share sheet offers Mail, Messages, Files and so on, with the PDF attached.
+      sharing = true;
+      navigator.share({ files: [file], title: 'Spiritual Gifts Survey results' }).catch(function (err) {
+        // Download instead only when sharing itself was refused; not when the person closed the sheet.
+        var n = err && err.name;
+        if (n === 'NotAllowedError' || n === 'TypeError') downloadBlob(blob, fname);
+      }).then(function () { sharing = false; });
+      return;
+    }
+    downloadBlob(blob, fname);
+    flash(btn, 'PDF saved');
+  });
   window.addEventListener('beforeprint', function () { $('breakdown').open = true; syncPrintNotes(); });
 
   function setupReset(btn) {
@@ -602,7 +861,7 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
       var box = el('span', 'confirm');
       var yes = el('button', 'btn', 'Yes, clear'), no = el('button', 'btn', 'Cancel');
       yes.type = 'button'; no.type = 'button';
-      box.append(document.createTextNode('Clear all answers and notes?'), yes, no);
+      box.append(document.createTextNode('Clear the name, all answers and notes?'), yes, no);
       btn.hidden = true;
       btn.after(box);
       yes.focus();
@@ -613,7 +872,8 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
         clearTimeout(advanceTimer);
         state = blankState();
         save();
-        show('quiz', true);
+        returnView = 'quiz';
+        show('intake', true);
       });
     });
   }
@@ -621,86 +881,43 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
   setupReset($('resetRes'));
 
   function showView(view) {
+    $('intake').hidden = view !== 'intake';
     $('quiz').hidden = view !== 'quiz';
     $('results').hidden = view !== 'results';
-    if (view === 'results') renderResults(); else renderQuiz();
+    renderWho();
+    if (view === 'intake') renderIntake(); else if (view === 'results') renderResults(); else renderQuiz();
   }
   function show(view, moveFocus) {
     state.view = view;
     save();
+    if (view === 'results') $('copyBox').hidden = true;
     showView(view);
     window.scrollTo(0, 0);
-    if (moveFocus) $(view === 'results' ? 'resultsTitle' : 'qtext').focus({ preventScroll: true });
+    if (moveFocus) $(view === 'results' ? 'resultsTitle' : view === 'intake' ? 'inName' : 'qtext').focus({ preventScroll: true });
   }
 
-  // Another tab (or an older copy of this page) may have saved newer answers. Re-read them
-  // when storage changes or this tab comes back into view, so a stale tab never writes over them.
+  // Another tab may have saved newer answers. Re-read them when storage changes or this tab
+  // comes back into view, so a stale tab never writes over them.
   function syncFromStorage() {
     var raw;
     try { raw = localStorage.getItem(STORE_KEY); } catch (e) { return; }
     if (raw === null || raw === JSON.stringify(state)) return;
     clearTimeout(advanceTimer);
     state = loadState();
-    if (state.view === 'results' && answeredCount() < N) state.view = 'quiz';
+    fixView();
     showView(state.view);
   }
   window.addEventListener('storage', function (e) {
     if (e.key === STORE_KEY) syncFromStorage();
-    else if (e.key === CACHE_KEY && !statements) applyCache(); // another tab just loaded the statements
+    else if (MODE === 'web' && e.key === CACHE_KEY && !statements) applyCache(); // another tab just loaded them
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible') return;
-    syncFromStorage();
-    if (Date.now() - lastTry > 60000) autoRetry();
+    if (document.visibilityState === 'visible') syncFromStorage();
   });
-  window.addEventListener('online', autoRetry);
+  window.addEventListener('online', function () { if (pdfState === 'failed') usePdf(); });
 
-  // ---------- statements saved in this browser (offline use) ----------
-  function validStatements(st) {
-    if (!st || typeof st !== 'object') return false;
-    for (var n = 1; n <= N; n++) if (typeof st[n] !== 'string' || st[n].trim().length < 8) return false;
-    return true;
-  }
-  function validKeyLists(lists) {
-    return Array.isArray(lists) && lists.length === GIFTS.length &&
-      lists.every(function (l) { return Array.isArray(l) && l.length === PER_GIFT && l.every(Number.isInteger); }) &&
-      isPartition(lists);
-  }
-  function keyFromLists(lists) {
-    return GIFTS.map(function (g, i) { return { name: g.name, items: lists[i].slice(), desc: g.desc, idx: g.idx }; });
-  }
-  function readCache() {
-    try {
-      var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-      if (!c || typeof c !== 'object' || !validStatements(c.statements)) return null;
-      if (c.key != null && !validKeyLists(c.key)) return null;
-      return c;
-    } catch (e) { return null; }
-  }
-  function writeCache(st, key) {
-    try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({
-        savedAt: Date.now(),
-        statements: st,
-        key: key === GIFTS ? null : key.map(function (g) { return g.items; })
-      }));
-      return true;
-    } catch (e) { return false; }
-  }
-  function applyCache() {
-    var c = readCache();
-    if (!c) return null;
-    loadSeq++; // a load still in flight must not overwrite this
-    statements = c.statements;
-    KEY = c.key ? keyFromLists(c.key) : GIFTS;
-    pdfState = 'ok';
-    setStatus('ok', 'All 80 statements ready.' + (c.key ? KEY_NOTE : ''));
-    if (state.view === 'quiz') renderQuiz(); else renderResults();
-    return c;
-  }
-
-  // ---------- reading the statements from the PDF ----------
-  function setStatus(kind, msg, readerMissing) {
+  // ---------- reading the statements from the PDF (inside this file, or Lifeway's online copy) ----------
+  function setStatus(kind, msg) {
     var box = $('status');
     box.className = 'status' + (kind === 'ok' ? ' ok' : kind === 'failed' ? ' warn' : '');
     box.textContent = '';
@@ -709,53 +926,34 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
       var tools = el('span', 'tools');
       var retry = el('button', 'linkbtn', 'Try again');
       retry.type = 'button';
-      retry.addEventListener('click', function () { usePdf(fetchLifeway, false); });
-      tools.append(retry);
-      if (!readerMissing) { // a saved copy still needs the PDF reader, so only offer it when the reader loaded
-        var pick = el('button', 'linkbtn', 'Load a saved copy of the PDF');
-        pick.type = 'button';
-        pick.addEventListener('click', function () { $('fileIn').click(); });
-        tools.append(pick);
-      }
-      var open = el('a', null, 'Open the PDF');
-      open.href = PDF_URL; open.target = '_blank'; open.rel = 'noopener';
-      tools.append(open);
-      box.append(tools, el('span', 'sub', 'You can still answer by statement number with the PDF open beside this page.'));
+      retry.addEventListener('click', function () {
+        // Web page whose PDF reader never arrived: reloading is the only way to fetch it again.
+        if (MODE === 'web' && !(window.pdfjsLib && window.pdfjsWorker)) location.reload(); else usePdf();
+      });
+      var open = el('a', null, 'Open Lifeway’s PDF');
+      pdfHref(open);
+      tools.append(retry, open);
+      box.append(tools, el('span', 'sub', 'You can still answer by statement number with the PDF open.'));
     }
   }
 
-  function loadScript(src) {
-    return new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = src;
-      s.onload = function () { resolve(); };
-      s.onerror = function () { s.remove(); reject(new Error('Could not load ' + src)); };
-      document.head.appendChild(s);
-    });
+  function embeddedPdf() {
+    var b64 = $('pdfData').textContent.replace(/\s+/g, '');
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
   }
-  var pdfjsReady = null;
-  function ensurePdfjs() {
-    if (!pdfjsReady) {
-      var p = (async function () {
-        if (!window.pdfjsLib) await loadScript(PDFJS_BASE + 'pdf.min.js');
-        // Loading the worker code on the page lets PDF.js run without a separate worker (works from a local file).
-        if (!window.pdfjsWorker) await loadScript(PDFJS_BASE + 'pdf.worker.min.js');
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
-      })();
-      pdfjsReady = p;
-      p.catch(function () { if (pdfjsReady === p) pdfjsReady = null; });
+
+  // PDF links open the copy carried in this file (saved through the browser, no internet);
+  // Lifeway's online copy is used on the web page, or if this browser can't make a file link.
+  var pdfUrl = MODE === 'embedded' ? null : '';
+  function pdfHref(a) {
+    if (pdfUrl === null) {
+      try { pdfUrl = URL.createObjectURL(new Blob([embeddedPdf()], { type: 'application/pdf' })); }
+      catch (e) { pdfUrl = ''; }
     }
-    return pdfjsReady;
-  }
-  function withTimeout(p, ms) {
-    return Promise.race([p, new Promise(function (_, reject) {
-      setTimeout(function () { reject(new Error('timeout')); }, ms);
-    })]);
-  }
-  async function fetchLifeway() {
-    var r = await fetch(PDF_URL, { mode: 'cors', credentials: 'omit' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return new Uint8Array(await r.arrayBuffer());
+    if (pdfUrl) { a.href = pdfUrl; a.download = 'Spiritual Gifts Survey (Lifeway).pdf'; }
+    else { a.href = PDF_PUBLIC; a.target = '_blank'; a.rel = 'noopener'; }
   }
 
   function joinParts(parts) {
@@ -855,89 +1053,124 @@ textarea{width:100%;min-height:64px;font:inherit;font-size:15px;padding:10px;bor
     return a.every(function (g, i) { return sortedNums(g.items).join() === sortedNums(b[i].items).join(); });
   }
 
-  var loadSeq = 0, failWhy = '', lastTry = 0, retryTimer = 0;
-  // Automatic retries after a failed first load: quiet (no flicker), at most once a minute while the page is in view,
-  // and never for failures a retry can't fix (PDF layout changed, PDF missing).
-  function autoRetry() {
-    if (pdfState === 'failed' && !/^(layout|HTTP 4)/.test(failWhy) && navigator.onLine !== false) usePdf(fetchLifeway, false, true);
+  // ---------- web mode: keep the statements from the last load, so the page still works if Lifeway's PDF moves ----------
+  function validStatements(st) {
+    if (!st || typeof st !== 'object') return false;
+    for (var n = 1; n <= N; n++) if (typeof st[n] !== 'string' || st[n].trim().length < 8) return false;
+    return true;
   }
-  function scheduleRetry() {
-    clearTimeout(retryTimer);
-    retryTimer = setTimeout(function () { if (document.visibilityState === 'visible') autoRetry(); }, 60000);
+  function validKeyLists(lists) {
+    return Array.isArray(lists) && lists.length === GIFTS.length &&
+      lists.every(function (l) { return Array.isArray(l) && l.length === PER_GIFT && l.every(Number.isInteger); }) &&
+      isPartition(lists);
   }
-  // quiet = background load: no loading or error messages; keeps saved statements (or the current error) on failure.
-  async function usePdf(getBytes, fromFile, quiet) {
+  function readCache() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (!c || typeof c !== 'object' || !validStatements(c.statements)) return null;
+      if (c.key != null && !validKeyLists(c.key)) return null;
+      return c;
+    } catch (e) { return null; }
+  }
+  function writeCache(st, key) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        savedAt: Date.now(), statements: st, key: key === GIFTS ? null : key.map(function (g) { return g.items; })
+      }));
+    } catch (e) { /* not saved: the page still works, it just reads the PDF again next time */ }
+  }
+  function applyCache() {
+    var c = readCache();
+    if (!c) return null;
+    loadSeq++; // a load still in flight must not overwrite this
+    statements = c.statements;
+    KEY = c.key ? GIFTS.map(function (g, i) { return { name: g.name, items: c.key[i].slice(), desc: g.desc, idx: g.idx }; }) : GIFTS;
+    pdfState = 'ok';
+    setStatus('ok', 'All 80 statements ready.' + (c.key ? KEY_NOTE : ''));
+    if (state.view === 'quiz') renderQuiz(); else if (state.view === 'results') renderResults();
+    return c;
+  }
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise(function (_, reject) { setTimeout(function () { reject(new Error('timeout')); }, ms); })]);
+  }
+  async function pdfBytes() {
+    if (MODE === 'embedded') return embeddedPdf();
+    var r = await fetch(PDF_PUBLIC, { mode: 'cors', credentials: 'omit' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return new Uint8Array(await r.arrayBuffer());
+  }
+
+  var loadSeq = 0;
+  // quiet = background refresh of saved statements (web mode): no loading or error messages.
+  async function usePdf(quiet) {
     var seq = ++loadSeq;
-    lastTry = Date.now();
-    clearTimeout(retryTimer);
     if (!quiet) {
       if (!statements) pdfState = 'loading';
-      setStatus('loading', fromFile ? 'Reading your PDF…' : 'Loading the statements from Lifeway’s PDF…');
+      setStatus('loading', 'Loading the 80 statements…');
       if (state.view === 'quiz') renderQuiz();
     }
     try {
-      var result = await withTimeout((async function () {
-        try { await ensurePdfjs(); } catch (err) { throw new Error('pdfjs'); }
-        var bytes = await getBytes();
-        var pdf = await window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
-        try {
-          var pages = await readRows(pdf);
-          return { st: parseStatements(pages), key: parseKey(pages) };
-        } finally {
-          try { pdf.destroy(); } catch (e) { /* ignore */ }
-        }
-      })(), 30000);
+      // PDF.js and its worker code are loaded above (inline in the offline file), so PDF.js runs on this page.
+      if (!window.pdfjsLib || !window.pdfjsWorker) throw new Error('pdfjs');
+      var bytes = await withTimeout(pdfBytes(), 30000);
+      var pdf = await window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+      var result;
+      try {
+        var pages = await readRows(pdf);
+        result = { st: parseStatements(pages), key: parseKey(pages) };
+      } finally {
+        try { pdf.destroy(); } catch (e) { /* ignore */ }
+      }
       if (seq !== loadSeq) return;
       if (!result.st) throw new Error('layout');
       statements = result.st;
       pdfState = 'ok';
       var keyDiffers = !!(result.key && !sameKey(result.key, GIFTS));
       KEY = keyDiffers ? result.key : GIFTS;
-      writeCache(statements, KEY);
-      setStatus('ok', 'All 80 statements loaded' + (fromFile ? ' from your copy of the PDF' : '') +
-        '.' + (keyDiffers ? KEY_NOTE : ''));
+      if (MODE === 'web') writeCache(statements, KEY);
+      setStatus('ok', 'All 80 statements loaded.' + (keyDiffers ? KEY_NOTE : ''));
     } catch (e) {
-      var why = e && e.message;
-      // A stalled script load would otherwise be reused by every retry; let the next attempt request it again.
-      if (why === 'timeout') pdfjsReady = null;
       if (seq !== loadSeq) return;
       console.warn('Spiritual Gifts Survey: could not read the PDF', e);
-      if (quiet) { // background load failed (e.g. offline): keep what is on screen, say nothing
-        if (pdfState === 'failed') { failWhy = String(why || ''); scheduleRetry(); }
-        return;
-      }
+      if (quiet) return; // background refresh failed: keep the saved statements, say nothing
+      var why = e && e.message;
+      var web = MODE === 'web';
       if (statements) {
         pdfState = 'ok';
-        setStatus('ok', 'Could not re-read the PDF, so the statements already loaded are still in use.');
+        setStatus('ok', 'All 80 statements loaded.');
       } else {
         pdfState = 'failed';
         setStatus('failed',
           why === 'layout' ? 'The PDF opened, but its 80 statements could not be read from it.'
-          : why === 'pdfjs' ? 'The PDF reader (from cdnjs.cloudflare.com) could not be downloaded. The first visit on a device needs the internet; it loads by itself once you’re online.'
-          : why === 'timeout' ? 'Loading took too long. The first visit on a device needs the internet; it loads by itself once you’re online.'
-          : fromFile ? 'That file could not be read as the survey PDF.'
-          : 'Could not load the statements from Lifeway’s PDF. The first visit on a device needs the internet; it loads by itself once you’re online.',
-          why === 'pdfjs');
-        failWhy = String(why || '');
-        scheduleRetry();
+          : why === 'pdfjs' ? (web ? 'The PDF reader could not load. Check your connection, then tap Try again.'
+            : 'This browser could not start the PDF reader inside this file. Try a current version of Chrome, Edge or Safari.')
+          : web ? 'Could not load the statements from Lifeway’s PDF. Check your connection, then tap Try again.'
+          : 'The statements could not be loaded in this browser. Tap Try again.');
       }
     }
-    if (state.view === 'quiz') renderQuiz(); else renderResults();
+    if (state.view === 'quiz') renderQuiz(); else if (state.view === 'results') renderResults();
   }
 
-  $('fileIn').addEventListener('change', function () {
-    var f = this.files && this.files[0];
-    this.value = '';
-    if (f) usePdf(function () { return f.arrayBuffer().then(function (b) { return new Uint8Array(b); }); }, true);
-  });
+  function renderFooter() {
+    var f = $('footSrc'), a = el('a', null, 'Lifeway’s PDF');
+    a.id = 'pdfLink';
+    pdfHref(a);
+    f.textContent = '';
+    if (MODE === 'embedded') {
+      f.append(document.createTextNode('This file carries a copy of '), a,
+        document.createTextNode('; the statements are read from it each time the page opens, so no internet is needed.'));
+    } else {
+      f.append(document.createTextNode('The statements are read from '), a, document.createTextNode(' on Lifeway’s website.'));
+    }
+  }
 
-  $('pdfLink').href = PDF_URL;
-  var cached = applyCache();
+  renderFooter();
+  var cached = MODE === 'web' ? applyCache() : null;
   show(state.view);
-  if (!cached) usePdf(fetchLifeway, false);
+  if (!cached) usePdf();
   else {
     var age = Date.now() - Number(cached.savedAt); // a negative age means the clock was wrong when saving: refresh
-    if (!(age >= 0 && age < REFRESH_MS)) usePdf(fetchLifeway, false, true);
+    if (!(age >= 0 && age < REFRESH_MS)) usePdf(true);
   }
 })();
 </script>
