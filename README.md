@@ -44,12 +44,12 @@ Need a break? Close the page and pick up where you left off later. Just reopen t
 
 ## The 16 gifts
 
-| | | | |
-|:--|:--|:--|:--|
-| Leadership | Administration | Teaching | Knowledge |
-| Wisdom | Prophecy | Discernment | Exhortation |
-| Shepherding | Faith | Evangelism | Apostleship |
-| Service/Helps | Mercy | Giving | Hospitality |
+<table>
+<tr><td>Leadership</td><td>Administration</td><td>Teaching</td><td>Knowledge</td></tr>
+<tr><td>Wisdom</td><td>Prophecy</td><td>Discernment</td><td>Exhortation</td></tr>
+<tr><td>Shepherding</td><td>Faith</td><td>Evangelism</td><td>Apostleship</td></tr>
+<tr><td>Service/Helps</td><td>Mercy</td><td>Giving</td><td>Hospitality</td></tr>
+</table>
 
 Each gift is measured by 5 of the 80 statements, so every gift gets a total from 5 to 25.
 
