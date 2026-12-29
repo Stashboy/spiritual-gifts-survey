@@ -695,97 +695,262 @@ a.btn{display:inline-block;text-decoration:none}
         return b && /^[\x20-\x7E¡-ÿ]+$/.test(b) ? b : '?';
       });
   }
+  // Plain-language guide to each gift for the results PDF (original wording; Bible references only, no quotations).
+  var GIFTS_INTRO = 'Spiritual gifts are abilities God gives each believer to serve others and build up the church (1 Corinthians 12:4-7; 1 Peter 4:10). This survey looks at 16 of them. Your totals show where you lean right now, not a final label. Use them as a starting point for prayer, for talking with people who know you well, and for trying different ways to serve.';
+  var GIFT_INFO = {
+    'Leadership': {
+      what: 'The ability to see where a group needs to go and to help people move there together. Leaders set direction, make decisions when they are needed, and keep others motivated toward a shared goal.',
+      looks: 'leading a ministry team, chairing a committee, guiding a project, casting vision for something new.',
+      refs: 'Romans 12:8; Hebrews 13:7' },
+    'Administration': {
+      what: 'The ability to organize people, time and resources so goals are reached well. People with this gift turn ideas into clear plans, steps and systems that others can follow.',
+      looks: 'planning events, coordinating volunteers, managing budgets or schedules, setting up processes.',
+      refs: '1 Corinthians 12:28; Acts 6:1-7; Exodus 18:13-26' },
+    'Teaching': {
+      what: 'The ability to explain God’s Word clearly so others understand it and put it into practice. Teachers enjoy preparing and helping people learn and grow.',
+      looks: 'leading a Bible study or class, teaching children or youth, mentoring newer believers.',
+      refs: 'Romans 12:7; Ephesians 4:11-12; 2 Timothy 2:2' },
+    'Knowledge': {
+      what: 'A love for studying Scripture and gathering insight that helps others understand God’s truth more deeply. People with this gift dig into facts and see how they connect.',
+      looks: 'researching for teachers and leaders, answering hard questions, building study resources.',
+      refs: '1 Corinthians 12:8; Proverbs 18:15' },
+    'Wisdom': {
+      what: 'The ability to apply biblical truth to real situations and see the wise way forward. Others often come to people with this gift for advice.',
+      looks: 'counseling someone through a hard decision, helping a group solve a problem, serving on a care or leadership team.',
+      refs: '1 Corinthians 12:8; James 1:5; James 3:17' },
+    'Prophecy': {
+      what: 'The ability to speak God’s truth from Scripture boldly and clearly, even when it is hard to hear, to strengthen, warn and encourage others toward faithfulness.',
+      looks: 'preaching, speaking up about right and wrong, calling a group back to God’s priorities.',
+      refs: 'Romans 12:6; 1 Corinthians 12:10; 1 Corinthians 14:3' },
+    'Discernment': {
+      what: 'The ability to tell truth from error and sense whether a person, a teaching or a situation is genuinely of God. This gift helps protect the church.',
+      looks: 'weighing new teaching, noticing problems early, helping leaders make sound decisions.',
+      refs: '1 Corinthians 12:10; 1 John 4:1; Hebrews 5:14' },
+    'Exhortation': {
+      what: 'The ability to encourage, comfort and challenge people so they grow in faith and keep going. Encouragers notice who needs a word of hope.',
+      looks: 'encouraging notes and calls, coming alongside someone who is struggling, cheering people on to take the next step.',
+      refs: 'Romans 12:8; Hebrews 10:24-25; 1 Thessalonians 5:11' },
+    'Shepherding': {
+      what: 'The ability to care for a group of believers over time, guiding, protecting and helping them grow, the way a shepherd looks after a flock.',
+      looks: 'leading a small group, discipling others, caring for a class or ministry team.',
+      refs: 'Ephesians 4:11-12; 1 Peter 5:2-4; John 10:11' },
+    'Faith': {
+      what: 'An unusual confidence that God will act and keep His promises, even when things look impossible. This trust steadies and inspires the people around you.',
+      looks: 'praying boldly, stepping out to start something new, encouraging others to trust God in hard times.',
+      refs: '1 Corinthians 12:9; Hebrews 11:1-6; Mark 11:22-24' },
+    'Evangelism': {
+      what: 'The ability and desire to share the good news of Jesus clearly with people who do not know Him, and to help them respond.',
+      looks: 'talking about your faith naturally, outreach events, walking with someone who has just come to faith.',
+      refs: 'Ephesians 4:11; Acts 8:26-40; 2 Timothy 4:5' },
+    'Apostleship': {
+      what: 'A calling to start new ministries and churches and to take the gospel to new places and cultures. People with this gift are pioneers.',
+      looks: 'missions, church planting, launching new outreach, serving across cultures.',
+      refs: 'Ephesians 4:11; 1 Corinthians 12:28; Acts 13:2-3' },
+    'Service/Helps': {
+      what: 'The ability to see practical needs and meet them, often behind the scenes, so others can serve well. This gift shows love through action.',
+      looks: 'setting up and cleaning up, repairs, meals, tech or welcome teams, pitching in wherever help is needed.',
+      refs: 'Romans 12:7; 1 Corinthians 12:28; Acts 6:1-3' },
+    'Mercy': {
+      what: 'A deep compassion for people who are hurting and the drive to comfort and help them with patience and kindness.',
+      looks: 'visiting people who are sick or lonely, care ministries, serving people in crisis.',
+      refs: 'Romans 12:8; Luke 10:30-37; Matthew 25:35-36' },
+    'Giving': {
+      what: 'The ability and joy to share money and possessions generously to meet needs and support God’s work, often quietly.',
+      looks: 'supporting missions and ministries, meeting needs as they come up, helping others plan their giving.',
+      refs: 'Romans 12:8; 2 Corinthians 8:1-5; 2 Corinthians 9:6-8' },
+    'Hospitality': {
+      what: 'The ability to welcome people, especially newcomers and strangers, and make them feel at home and cared for.',
+      looks: 'opening your home, greeting visitors, hosting groups and meals, serving on a welcome team.',
+      refs: '1 Peter 4:9-10; Romans 12:13; Hebrews 13:2' }
+  };
+
   function buildPdf() {
     var J = window.jspdf && window.jspdf.jsPDF;
     if (!J) throw new Error('pdflib');
     var doc = new J({ unit: 'pt', format: 'letter' });
-    var W = 612, H = 792, M = 54, y = M;
+    var W = 612, H = 792, M = 50, CW = W - 2 * M, BOTTOM = H - M - 18, y = M;
     var sc = scores(), top = topGroup(sc), r = ranked(sc), topNames = {};
     top.forEach(function (s) { topNames[s.name] = true; });
-    function txt(str, x, yy, opts) { doc.text(pdfSafe(str), x, yy, opts); }
-    function ensure(h) { if (y + h > H - M - 16) { doc.addPage(); y = M; } }
-    function section(title, need) {
-      ensure(34 + (need || 0));
+    var C = { text: [31, 35, 40], muted: [91, 97, 106], border: [216, 212, 203], accent: [43, 91, 135],
+      soft: [228, 237, 246], card: [249, 248, 245], zebra: [246, 245, 241], track: [236, 235, 230],
+      bar: [106, 135, 166], white: [255, 255, 255] };
+    function fill(c) { doc.setFillColor(c[0], c[1], c[2]); }
+    function stroke(c) { doc.setDrawColor(c[0], c[1], c[2]); }
+    function font(style, size, c) { c = c || C.text; doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(c[0], c[1], c[2]); }
+    function txt(s, x, yy, o) { doc.text(pdfSafe(s), x, yy, o); }
+    function wrap(s, w) { return doc.splitTextToSize(pdfSafe(s), w); } // measured in the font set just before
+    function drawLines(arr, x, yy, lh) { arr.forEach(function (ln, i) { doc.text(ln, x, yy + i * lh); }); return yy + arr.length * lh; }
+    function newPage() { doc.addPage(); y = M; }
+    function ensure(h) { if (y + h > BOTTOM) newPage(); }
+    function box(x, yy, w, h, rad, f, s) {
+      if (f) fill(f);
+      if (s) { stroke(s); doc.setLineWidth(0.8); }
+      doc.roundedRect(x, yy, w, h, rad, rad, f && s ? 'FD' : f ? 'F' : 'S');
+    }
+    function heading(title, sub, need) {
+      font('normal', 9.5);
+      var l = sub ? wrap(sub, CW) : [];
+      ensure(30 + l.length * 12.5 + (need || 0));
+      font('bold', 15); txt(title, M, y + 12);
+      y += 30;
+      if (l.length) { font('normal', 9.5, C.muted); y = drawLines(l, M, y, 12.5); }
       y += 6;
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(31, 35, 40);
-      txt(title, M, y);
-      y += 6;
-      doc.setDrawColor(223, 220, 212); doc.setLineWidth(0.75); doc.line(M, y, W - M, y);
-      y += 16;
     }
 
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(31, 35, 40);
-    txt('Spiritual Gifts Survey Results', M, y + 8);
+    // ---- title ----
+    font('bold', 22); txt('Spiritual Gifts Survey Results', M, y + 10);
     y += 30;
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(91, 97, 106);
     // Fixed English date: a phone set to another language would otherwise give characters the PDF font lacks.
     var pdfDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-    txt((state.person.name ? state.person.name + '   |   ' : '') + pdfDate, M, y);
-    y += 20;
+    font('normal', 11, C.muted);
+    var tl = wrap((state.person.name ? state.person.name + '   |   ' : '') + pdfDate, CW); // a very long name wraps
+    drawLines(tl, M, y, 14);
+    y += 22 + (tl.length - 1) * 14;
 
-    section('Strongest gifts');
-    top.forEach(function (s) {
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); // measure the wrap in the font it is drawn in
-      var desc = doc.splitTextToSize(pdfSafe(s.desc), W - 2 * M - 16);
-      ensure(18 + desc.length * 13);
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(31, 35, 40);
-      txt('Rank ' + rankOf(s, sc) + (isTied(s, sc) ? ' (tie)' : '') + ':  ' + s.name + '  -  ' + s.total + ' of ' + MAX, M, y);
-      y += 15;
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(91, 97, 106);
-      doc.text(desc, M + 16, y);
-      y += desc.length * 13 + 7;
+    // ---- strongest gifts: boxed cards side by side, up to 4 per row ----
+    var pad = 14, gap = 8, headH = 41, cols = Math.max(1, Math.min(4, top.length));
+    var cardW = (CW - 2 * pad - (cols - 1) * gap) / cols, inner = cardW - 18;
+    var cards = top.map(function (s) {
+      font('bold', 12); var nm = wrap(s.name, inner);
+      font('normal', 8.5); var d = wrap(s.desc, inner);
+      return { s: s, nm: nm, d: d, h: 71 + (nm.length - 1) * 14 + (d.length - 1) * 11 };
     });
+    var rows = [];
+    for (var i = 0; i < cards.length; i += cols) rows.push(cards.slice(i, i + cols));
+    var rowH = rows.map(function (row) { return Math.max.apply(null, row.map(function (c) { return c.h; })); });
+    var boxH = pad + headH + rowH.reduce(function (a, b) { return a + b; }, 0) + gap * (rows.length - 1) + pad;
+    ensure(boxH);
+    box(M, y, CW, boxH, 9, C.white, C.border);
+    var yy = y + pad + 13;
+    font('bold', 14); txt('Your strongest gifts', M + pad, yy);
+    yy += 16;
+    font('normal', 9.5, C.muted);
+    txt(top.length > 3 ? 'Your highest totals. Some gifts are tied, so ' + top.length + ' are shown.' : 'Your three highest totals.', M + pad, yy);
+    yy += 12;
+    rows.forEach(function (row, ri) {
+      row.forEach(function (c, ci) {
+        var x = M + pad + ci * (cardW + gap), cy = yy + 18;
+        box(x, yy, cardW, rowH[ri], 6, C.card, C.border);
+        font('normal', 7.5, C.muted);
+        txt(('Rank ' + rankOf(c.s, sc) + (isTied(c.s, sc) ? ' (tie)' : '')).toUpperCase(), x + 9, cy, { charSpace: 0.5 });
+        cy += 14;
+        font('bold', 12); cy = drawLines(c.nm, x + 9, cy, 14);
+        font('bold', 9.5, C.accent); txt(c.s.total + ' of ' + MAX, x + 9, cy);
+        cy += 13;
+        font('normal', 8.5, C.muted); drawLines(c.d, x + 9, cy, 11);
+      });
+      yy += rowH[ri] + gap;
+    });
+    y += boxH + 16;
 
-    var labelW = 112, valW = 28, barX = M + labelW, barW = W - 2 * M - labelW - valW, rowH = 17;
-    section('Gift profile (5 statements per gift, 5-25 points)', r.length * rowH + 16);
+    // ---- gift profile chart, boxed ----
+    // Rows shrink a little (17 -> 13 pt) when several tied cards take extra room, so the chart stays on page 1.
+    var labelW = 112, valW = 26, chartFixed = pad + 37 + 16 + pad;
+    var chartRow = Math.max(13, Math.min(17, Math.floor((BOTTOM - y - chartFixed) / r.length)));
+    var chartH = chartFixed + r.length * chartRow;
+    ensure(chartH);
+    var chartOwnPage = (y === M);
+    box(M, y, CW, chartH, 9, C.white, C.border);
+    yy = y + pad + 13;
+    font('bold', 14); txt('Your gift profile', M + pad, yy);
+    yy += 14;
+    font('normal', 9.5, C.muted); txt('Each gift has 5 statements, so totals run from 5 to 25. Longer bars are your stronger gifts.', M + pad, yy);
+    yy += 10;
+    var barX = M + pad + labelW, barW = CW - 2 * pad - labelW - valW;
     r.forEach(function (s) {
-      doc.setFont('helvetica', topNames[s.name] ? 'bold' : 'normal'); doc.setFontSize(10); doc.setTextColor(31, 35, 40);
-      txt(s.name, M, y + 9);
-      doc.setFillColor(236, 235, 230); doc.roundedRect(barX, y + 1, barW, 10, 3, 3, 'F');
-      if (topNames[s.name]) doc.setFillColor(43, 91, 135); else doc.setFillColor(106, 135, 166);
-      doc.roundedRect(barX, y + 1, Math.max(6, barW * s.total / MAX), 10, 3, 3, 'F');
-      txt(String(s.total), W - M, y + 9, { align: 'right' });
-      y += rowH;
+      var isTop = !!topNames[s.name];
+      font(isTop ? 'bold' : 'normal', 10); txt(s.name, M + pad, yy + 9);
+      fill(C.track); doc.roundedRect(barX, yy + 1, barW, 10, 3, 3, 'F');
+      fill(isTop ? C.accent : C.bar); doc.roundedRect(barX, yy + 1, Math.max(6, barW * s.total / MAX), 10, 3, 3, 'F');
+      txt(String(s.total), M + CW - pad, yy + 9, { align: 'right' });
+      yy += chartRow;
     });
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(91, 97, 106);
-    [0, 5, 10, 15, 20, 25].forEach(function (t) { txt(String(t), barX + barW * t / MAX, y + 6, { align: 'center' }); });
-    y += 18;
+    font('normal', 8, C.muted);
+    [0, 5, 10, 15, 20, 25].forEach(function (t) { txt(String(t), barX + barW * t / MAX, yy + 7, { align: 'center' }); });
 
-    section('How each total was added up (statement: your answer)', 16 * 15);
-    sc.forEach(function (s) {
-      ensure(15);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(31, 35, 40);
-      txt(s.name, M, y);
-      s.parts.forEach(function (p, k) { txt(p[0] + ': ' + p[1], barX + k * 64, y); }); // fixed columns
-      doc.setFont('helvetica', 'bold');
-      txt(String(s.total), W - M, y, { align: 'right' });
-      y += 15;
+    // ---- page 2: how the totals were added up, laid out like the paper scoring sheet ----
+    if (chartOwnPage) y = M + chartH + 24; // chart already moved to its own page: continue below it
+    else newPage();
+    heading('How your totals were added up',
+      'Each gift is measured by 5 of the 80 statements. Your answers to those statements (1 = not true of me, 5 = very true of me) add up to the gift’s total, from 5 to 25. The small number under each answer shows which statement it came from. Your strongest gifts are highlighted.');
+    var tRow = 34, tHead = 22, gx = M + 10, ax = M + 150, bw = 26, bh = 18, pw = 16;
+    var eqX = ax + 5 * bw + 4 * pw + 9, totX = ax + 5 * bw + 4 * pw + 22;
+    function tableHead() {
+      fill(C.soft); doc.roundedRect(M, y, CW, tHead, 4, 4, 'F');
+      font('bold', 8, C.muted);
+      txt('GIFT', gx, y + 14, { charSpace: 0.5 });
+      txt('YOUR ANSWERS TO ITS 5 STATEMENTS', ax, y + 14, { charSpace: 0.5 });
+      txt('TOTAL', totX, y + 14, { charSpace: 0.5 });
+      y += tHead;
+    }
+    ensure(tHead + 3 * tRow);
+    tableHead();
+    r.forEach(function (s, idx) {
+      if (y + tRow > BOTTOM) { newPage(); tableHead(); }
+      var isTop = !!topNames[s.name];
+      if (isTop) { fill(C.soft); doc.rect(M, y, CW, tRow, 'F'); }
+      else if (idx % 2 === 1) { fill(C.zebra); doc.rect(M, y, CW, tRow, 'F'); }
+      font(isTop ? 'bold' : 'normal', 10.5); txt(s.name, gx, y + 19);
+      s.parts.forEach(function (p, k) {
+        var bx = ax + k * (bw + pw);
+        box(bx, y + 5, bw, bh, 3, C.white, C.border);
+        font('bold', 11); txt(String(p[1]), bx + bw / 2, y + 18, { align: 'center' });
+        font('normal', 6.5, C.muted); txt('#' + p[0], bx + bw / 2, y + 30, { align: 'center' });
+        if (k < 4) { font('normal', 11, C.muted); txt('+', bx + bw + pw / 2, y + 18, { align: 'center' }); }
+      });
+      font('normal', 11, C.muted); txt('=', eqX, y + 18, { align: 'center' });
+      box(totX, y + 5, 34, bh, 3, isTop ? C.accent : C.white, isTop ? C.accent : C.border);
+      font('bold', 11, isTop ? C.white : C.text); txt(String(s.total), totX + 17, y + 18, { align: 'center' });
+      font('normal', 8.5, C.muted); txt('of 25', totX + 41, y + 18);
+      y += tRow;
+    });
+    stroke(C.border); doc.setLineWidth(0.8); doc.line(M, y, M + CW, y);
+    y += 26;
+
+    // ---- what the gifts mean (highest total first; strongest gifts highlighted) ----
+    heading('What the gifts mean', GIFTS_INTRO, 70);
+    r.forEach(function (s) {
+      var info = GIFT_INFO[s.name] || { what: s.desc, looks: '', refs: '' };
+      var isTop = !!topNames[s.name], tx = M + 10, tw = CW - 20;
+      font('normal', 9.5); var w1 = wrap(info.what, tw);
+      font('normal', 9); var w2 = info.looks ? wrap('What it can look like: ' + info.looks, tw) : [];
+      var w3 = info.refs ? wrap('In the Bible: ' + info.refs, tw) : [];
+      var h = 24 + w1.length * 12.5 + 3 + (w2.length + w3.length) * 12 + 4;
+      ensure(h + 8);
+      if (isTop) box(M, y, CW, h, 6, C.soft, null);
+      font('bold', 12); txt(s.name, tx, y + 16);
+      var nameW = doc.getTextWidth(pdfSafe(s.name));
+      font('bold', 9.5, C.accent); txt(s.total + ' of ' + MAX + (isTop ? '   |   one of your strongest gifts' : ''), tx + nameW + 10, y + 16);
+      var by = y + 31;
+      font('normal', 9.5); by = drawLines(w1, tx, by, 12.5);
+      by += 3;
+      font('normal', 9, C.muted); by = drawLines(w2, tx, by, 12); by = drawLines(w3, tx, by, 12);
+      y += h + 8;
     });
 
+    // ---- reflections, if any ----
     var notes = [['Gifts I’m starting to see in my life', state.notes.gifts], ['How I sense God may want me to use them', state.notes.use]]
       .filter(function (n) { return n[1].trim(); });
     if (notes.length) {
-      y += 10;
-      section('Reflect');
+      y += 8;
+      heading('Reflect', '', 40);
       notes.forEach(function (n) {
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); // measure the wrap in the font it is drawn in
-        var lines = doc.splitTextToSize(pdfSafe(n[1].trim()), W - 2 * M);
-        ensure(16);
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(31, 35, 40);
-        txt(n[0], M, y);
-        y += 14;
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(60, 64, 70);
-        lines.forEach(function (ln) { ensure(13); doc.text(ln, M, y); y += 13; });
+        font('normal', 10.5); var lines = wrap(n[1].trim(), CW);
+        ensure(30);
+        font('bold', 10.5); txt(n[0], M, y + 2);
+        y += 16;
+        font('normal', 10.5, [60, 64, 70]);
+        lines.forEach(function (ln) { ensure(14); doc.text(ln, M, y); y += 13.5; });
         y += 8;
       });
     }
 
     var pages = doc.getNumberOfPages();
-    for (var i = 1; i <= pages; i++) {
-      doc.setPage(i);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120, 120, 120);
+    for (var pg = 1; pg <= pages; pg++) {
+      doc.setPage(pg);
+      font('normal', 8, [120, 120, 120]);
       txt('Survey statements and scoring key © 2003 Lifeway Christian Resources, revised 2022.', M, H - 30);
-      if (pages > 1) txt('Page ' + i + ' of ' + pages, W - M, H - 30, { align: 'right' });
+      if (pages > 1) txt('Page ' + pg + ' of ' + pages, W - M, H - 30, { align: 'right' });
     }
     return doc;
   }
