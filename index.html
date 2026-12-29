@@ -83,7 +83,7 @@ a{color:var(--accent)}
 .finish{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px}
 .confirm{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--warn-bg);color:var(--warn-ink);font-size:14px}
 
-.tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
 .top{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface-2)}
 .top .rank{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .top .gname{font-size:18px;font-weight:700;margin:2px 0}
@@ -130,6 +130,54 @@ input[type="text"]:focus-visible,textarea:focus-visible{outline:3px solid var(--
 #quizWho{margin-bottom:2px}
 .intake-actions{margin-top:16px}
 a.btn{display:inline-block;text-decoration:none}
+.sub{margin:4px 0 12px;max-width:72ch}
+
+/* "How your totals were added up": laid out like the paper scoring sheet, as in the PDF */
+.sheet{border-bottom:1px solid var(--border)}
+.sheet-row{display:grid;grid-template-columns:minmax(120px,170px) 1fr;align-items:center;gap:6px 16px;padding:8px 12px}
+.sheet-row>*:last-child{justify-self:start}
+.sheet-row:nth-child(odd):not(.sheet-head){background:var(--surface-2)}
+.sheet-row.is-top{background:var(--accent-soft)!important}
+.sheet-row.is-top .sheet-gift{font-weight:700}
+.sheet-head{background:var(--accent-soft);border-radius:8px 8px 0 0;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:9px 12px}
+.sum{display:flex;align-items:flex-start;gap:6px}
+.ans{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ans b{display:grid;place-items:center;width:30px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-variant-numeric:tabular-nums}
+.ans small{font-size:10px;line-height:1.2;color:var(--muted);font-variant-numeric:tabular-nums}
+.op,.of{line-height:28px;color:var(--muted)}
+.of{font-size:12px;white-space:nowrap}
+.tot b{width:40px}
+.sheet-row.is-top .tot b{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* "What the gifts mean": guide entries in score order, strongest highlighted */
+.guide{display:grid;gap:6px}
+.gift-entry{padding:12px 14px;border-radius:12px}
+.gift-entry.is-top{background:var(--accent-soft)}
+.gift-entry h4{margin:0;font-size:17px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.gift-entry .gscore{font-size:13px;font-weight:600;color:var(--accent)}
+.gift-entry p{margin:5px 0 0}
+.gift-entry .meta{font-size:13.5px;color:var(--muted);margin-top:3px}
+
+.eq{display:flex;align-items:flex-start;gap:inherit} /* "= total of 25" wraps as one piece */
+@media (max-width:620px){ /* below this the 170 px name column no longer fits beside the answers */
+  .sheet-head{display:none}
+  .sheet{border-top:1px solid var(--border)}
+  .sheet-row{grid-template-columns:1fr;padding:8px 10px}
+  .sum{gap:4px;flex-wrap:wrap;row-gap:4px}
+  .ans b{width:27px}
+  .tot b{width:36px}
+}
+@media (max-width:560px){
+  .tops{grid-template-columns:1fr}
+  .gift-entry{padding:10px 12px}
+}
+@media (max-width:380px){ /* small phones (320-375 px): keep the answer row on one line */
+  .sheet-row{padding:8px 6px}
+  .sum{gap:2px}
+  .ans b{width:24px}
+  .tot b{width:30px}
+  .op{font-size:13px}
+}
 
 @media (max-width:560px){
   h1{font-size:24px}
@@ -156,7 +204,7 @@ a.btn{display:inline-block;text-decoration:none}
 @media print{
   /* No page margin = no room for the browser's own header/footer (date, title, file location). */
   @page{margin:0}
-  :root:not([data-theme="none"]){--bg:#fff;--surface:#fff;--surface-2:#fff;--text:#000;--muted:#444;--border:#bbb;--track:#eee;--bar:#6a87a6;--bar-top:#1f4a72;--accent:#1f4a72;--accent-soft:#e4edf6;color-scheme:light}
+  :root:not([data-theme="none"]){--bg:#fff;--surface:#fff;--surface-2:#fff;--text:#000;--muted:#444;--border:#bbb;--track:#eee;--bar:#6a87a6;--bar-top:#1f4a72;--accent:#1f4a72;--accent-ink:#fff;--accent-soft:#e4edf6;color-scheme:light}
   body{background:#fff;color:#000}
   .no-print,#quiz,#intake,.status{display:none!important}
   .card{box-shadow:none;break-inside:avoid;padding:12px 14px;border-radius:10px}
@@ -183,6 +231,17 @@ a.btn{display:inline-block;text-decoration:none}
   label.field{font-size:12px;margin:8px 0 3px}
   .foot{font-size:10px;margin-top:12px}
   .track,.fill{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card.can-break{break-inside:auto}
+  .sheet-row,.gift-entry{break-inside:avoid}
+  .sheet-row,.sheet-head,.gift-entry,.tot b{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet-row{padding:4px 8px}
+  .ans b{width:24px;height:20px;font-size:11px}
+  .ans small{font-size:8px}
+  .op,.of{line-height:22px;font-size:11px}
+  .gift-entry{padding:6px 8px}
+  .gift-entry h4{font-size:13px}
+  .gift-entry p{font-size:11px}
+  .gift-entry .meta{font-size:10.5px}
   textarea{display:none}
   .note-print{display:block;white-space:pre-wrap;min-height:2.6em;padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px}
 }
@@ -245,7 +304,10 @@ a.btn{display:inline-block;text-decoration:none}
       </div>
       <div class="card">
         <div class="chart-head">
-          <h3>Your gift profile <span class="hint">(5 statements per gift, 5&ndash;25 points)</span></h3>
+          <div>
+            <h3>Your gift profile</h3>
+            <p class="hint" style="margin:2px 0 0">Each gift has 5 statements, so totals run from 5 to 25. Longer bars are your stronger gifts.</p>
+          </div>
           <div class="seg no-print" role="group" aria-label="Sort the profile">
             <button type="button" data-sort="score">Highest first</button>
             <button type="button" data-sort="survey">Survey order</button>
@@ -254,16 +316,15 @@ a.btn{display:inline-block;text-decoration:none}
         <div id="chart" role="list"></div>
         <div class="axis" aria-hidden="true"><span></span><div class="ticks" id="ticks"></div><span></span></div>
       </div>
-      <div class="card">
-        <details id="breakdown">
-          <summary>How each total was added up</summary>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Gift</th><th>Statement &rarr; your answer</th><th class="num">Total</th></tr></thead>
-              <tbody id="tbody"></tbody>
-            </table>
-          </div>
-        </details>
+      <div class="card can-break">
+        <h3>How your totals were added up</h3>
+        <p class="hint sub">Each gift is measured by 5 of the 80 statements. Your answers to those statements (1 = not true of me, 5 = very true of me) add up to the gift&rsquo;s total, from 5 to 25. The small number under each answer shows which statement it came from. Your strongest gifts are highlighted.</p>
+        <div id="sheet" class="sheet" role="list" aria-label="How each total was added up"></div>
+      </div>
+      <div class="card can-break">
+        <h3>What the gifts mean</h3>
+        <p id="giftsIntro" class="hint sub"></p>
+        <div id="guide" class="guide"></div>
       </div>
       <div class="card">
         <h3>Reflect</h3>
@@ -581,7 +642,7 @@ a.btn{display:inline-block;text-decoration:none}
     });
     $('topNote').textContent = top.length > 3
       ? 'Your highest totals. Some gifts are tied, so ' + top.length + ' are shown.'
-      : 'Your three highest totals. Longer bars below are where you appear strongest.';
+      : 'Your three highest totals.';
 
     var list = state.sort === 'survey' ? sc : ranked(sc);
     var chart = $('chart');
@@ -612,15 +673,51 @@ a.btn{display:inline-block;text-decoration:none}
       ticks.append(sp);
     });
 
-    var tb = $('tbody');
-    tb.textContent = '';
-    sc.forEach(function (s) {
-      var tr = el('tr'), chips = el('div', 'chips');
-      s.parts.forEach(function (p) { chips.append(el('span', 'chip', p[0] + ' → ' + p[1])); });
-      var td = el('td');
-      td.append(chips);
-      tr.append(el('td', null, s.name), td, el('td', 'num', String(s.total)));
-      tb.append(tr);
+    // How your totals were added up: [3] + [4] + ... = total, highest total first (as in the PDF)
+    var sheet = $('sheet');
+    sheet.textContent = '';
+    var head = el('div', 'sheet-row sheet-head');
+    head.setAttribute('aria-hidden', 'true');
+    head.append(el('span', null, 'Gift'), el('span', null, 'Your answers to its 5 statements · Total'));
+    sheet.append(head);
+    ranked(sc).forEach(function (s) {
+      var isTop = !!topNames[s.name];
+      var row = el('div', 'sheet-row' + (isTop ? ' is-top' : ''));
+      row.setAttribute('role', 'listitem');
+      row.setAttribute('aria-label', s.name + ': ' + s.parts.map(function (p) { return p[1] + ' (statement ' + p[0] + ')'; }).join(' plus ') +
+        ' equals ' + s.total + ' of ' + MAX + (isTop ? ', one of your strongest gifts' : ''));
+      var gift = el('div', 'sheet-gift', s.name), sum = el('div', 'sum');
+      s.parts.forEach(function (p, k) {
+        var a = el('span', 'ans');
+        a.append(el('b', null, String(p[1])), el('small', null, '#' + p[0]));
+        sum.append(a);
+        if (k < 4) sum.append(el('span', 'op', '+'));
+      });
+      var t = el('span', 'ans tot'), eq = el('span', 'eq');
+      t.append(el('b', null, String(s.total)));
+      eq.append(el('span', 'op', '='), t, el('span', 'of', 'of ' + MAX));
+      sum.append(eq);
+      gift.setAttribute('aria-hidden', 'true');
+      sum.setAttribute('aria-hidden', 'true');
+      row.append(gift, sum);
+      sheet.append(row);
+    });
+
+    // What the gifts mean: same guide text as the PDF, highest total first
+    $('giftsIntro').textContent = GIFTS_INTRO;
+    var guide = $('guide');
+    guide.textContent = '';
+    ranked(sc).forEach(function (s) {
+      var info = GIFT_INFO[s.name] || { what: s.desc, looks: '', refs: '' };
+      var isTop = !!topNames[s.name];
+      var entry = el('div', 'gift-entry' + (isTop ? ' is-top' : ''));
+      var h = el('h4');
+      h.append(document.createTextNode(s.name),
+        el('span', 'gscore', s.total + ' of ' + MAX + (isTop ? ' · one of your strongest gifts' : '')));
+      entry.append(h, el('p', null, info.what));
+      if (info.looks) entry.append(el('p', 'meta', 'What it can look like: ' + info.looks));
+      if (info.refs) entry.append(el('p', 'meta', 'In the Bible: ' + info.refs));
+      guide.append(entry);
     });
 
     $('noteGifts').value = state.notes.gifts;
@@ -1001,7 +1098,7 @@ a.btn{display:inline-block;text-decoration:none}
     downloadBlob(blob, fname);
     flash(btn, 'PDF saved');
   });
-  window.addEventListener('beforeprint', function () { $('breakdown').open = true; syncPrintNotes(); });
+  window.addEventListener('beforeprint', function () { syncPrintNotes(); });
 
   function setupReset(btn) {
     btn.addEventListener('click', function () {
